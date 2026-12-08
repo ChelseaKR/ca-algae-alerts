@@ -29,18 +29,51 @@ robots.txt: `https://data.ny.gov/robots.txt`, read 2026-11-02: 200,
 `fetch.guard_url`. Not used: New York's live NYHABS map and DEC's pages,
 which are linked for readers only.
 
-## Pending, not used: Oregon and Kansas (added 2026-11-06; DECISIONS 0037)
+## Oregon: link only (answered 2026-12-08; DECISIONS 0047)
 
-Readers are built behind flags that are off. **Unknown = not used.**
+**Not used, and not pending.** Lake Notice asked the Oregon Health Authority
+(OHA) on 2026-11-02 whether it may republish Oregon's recreational
+cyanobacteria advisories. OHA's Recreational Waters Specialist answered by
+email on 2026-12-08. The answer, in summary:
+
+- OHA asks for a hyperlink to the information on its page, to keep outdated
+  or wrong information from spreading, because the material changes from
+  time to time. Lake Notice had written that it would not use the data if
+  OHA preferred that, so it does not.
+- OHA recommends no checking frequency. People should check as close as
+  they can to the time of their activity.
+- Points for a disclaimer: not all waterbodies in Oregon are monitored for
+  blooms or cyanotoxins; conditions can change quickly; know the signs of a
+  bloom before going into a waterbody; and OHA's phrase, "when in doubt,
+  stay out".
+- OHA's list carries no coordinates.
+- Errors on OHA's page are reported to its harmful algae bloom program by
+  email. The address is in the owner's correspondence and is not kept here.
+
+What Lake Notice does with it:
+
+| What | Where | Rule |
+|---|---|---|
+| One link to OHA's page, <https://www.oregon.gov/oha/PH/HEALTHYENVIRONMENTS/RECREATION/HARMFULALGAEBLOOMS/Pages/Blue-GreenAlgaeAdvisories.aspx> (read once on 2026-12-08: 200, "Current Cyanobacteria Advisories") | The about page's Oregon section, one line on the home page, one line in llms.txt | No Oregon water's name, status, date, county or toxin note is copied, shown or stored. No reader, flag, source entry or fixture exists (`pipeline/src/caalgae/oregon.py`; `pipeline/tests/test_oregon_link_only.py`) |
+| A link to OHA's advisory alert sign-up (GovDelivery topic ORHA_197, recorded by the 2026-10-12 state research) | The about page's Oregon section | Left out if `oregon.ALERT_SIGNUP_URL` is empty |
+| OHA's points, in plain words, with "when in doubt, stay out" quoted as OHA's phrase | The about page's Oregon section | The section says OHA has not reviewed or approved the page |
+
+The earlier terms reading still stands for the record:
+<https://www.oregon.gov/pages/terms-and-conditions.aspx>, read 2026-11-02,
+grants no reuse right. `https://www.oregon.gov/robots.txt`, read 2026-11-06
+and again 2026-12-08: 200, disallows `/_layouts`, `/_vti_bin` and search
+pages, nothing under `/oha/`.
+
+## Pending, not used: Kansas (added 2026-11-06; DECISIONS 0037)
+
+A reader is built behind a flag that is off. **Unknown = not used.**
 
 | Source | What the reader would take | Terms found (verbatim, where, date read) | Commercial reuse | Status |
 |---|---|---|---|---|
-| Oregon Health Authority, Current Cyanobacteria Advisories (SharePoint list behind <https://www.oregon.gov/oha/PH/HEALTHYENVIRONMENTS/RECREATION/HARMFULALGAEBLOOMS/Pages/Blue-GreenAlgaeAdvisories.aspx>) | `ID`, `Title`, `Waterbody`, `County`, `Status`, `Date`, `Details`, `Toxin_x002f_Measure`, `Display_x002d_On_x002d_Page` | <https://www.oregon.gov/pages/terms-and-conditions.aspx>, read 2026-11-02: no reuse grant; "You agree to hold harmless and indemnify Oregon and its agencies and officers from and against any damages and liability based on or arising out of your access or use of content on any of the Sites." | Unknown | Permission asked 2026-11-02 (hab.health@oha.oregon.gov). Not used |
 | Kansas Department of Health and Environment, HAB status (`https://maps.kdhe.ks.gov/kdhe_doe/rest/services/HAB/HAB_Manager_Status_Map/MapServer/6`) | `waterbody_id`, `waterbody_name`, `status`, `Status_Set_Date`, `LATITUDE`, `LONGITUDE` | The layer states no license (`copyrightText` blank, read 2026-11-06). kdhe.ks.gov's own pages sit behind a bot wall (robots.txt 403), so its copyright page was not read. | Unknown | Permission asked 2026-11-02 (KDHE HAB program coordinator). Not used |
 
-robots.txt, read 2026-11-06: `https://www.oregon.gov/robots.txt` 200,
-disallows `/_layouts`, `/_vti_bin` and search pages, nothing under `/oha/`
-or `_api`; `https://maps.kdhe.ks.gov/robots.txt` 404 (no rules under 0011).
+robots.txt, read 2026-11-06: `https://maps.kdhe.ks.gov/robots.txt` 404 (no
+rules under 0011).
 
 ## Pending, not used: Iowa (added 2026-11-06; DECISIONS 0038)
 

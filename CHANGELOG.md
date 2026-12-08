@@ -7,6 +7,14 @@ Keep a Changelog, and versions follow Semantic Versioning.
 
 ### Changed
 
+- Oregon is link-only, at the Oregon Health Authority's request of
+  2026-12-08 (docs/DECISIONS.md 0047). The about page has an Oregon section
+  (`about/#oregon`) that says Lake Notice does not list Oregon's advisories,
+  links to OHA's current advisories page and its alert sign-up, and carries
+  OHA's points in plain words; the home page and llms.txt each get one line.
+  No Oregon water's name, status or date is shown. No page, title, H1 or
+  description changes.
+
 - The home and /advisories/ titles and descriptions lead with what each
   page answers, while two or more states are listed (docs/DECISIONS.md
   0032, 2026-11-25 read). /advisories/: "Algae advisories by lake: <n>
@@ -24,6 +32,12 @@ Keep a Changelog, and versions follow Semantic Versioning.
   privacy and support page descriptions drop the app. The unused App Store
   switch (`--app-store-url`, `APP_STORE_URL`) and its water-page and
   llms.txt lines are removed.
+
+### Removed
+
+- The Oregon reader, its flag (`LN_ENABLE_OREGON`), its source entry and its
+  invented fixture (docs/DECISIONS.md 0047, amending 0037). A site build now
+  refuses a snapshot that carries an Oregon water or source.
 
 ### Added
 
