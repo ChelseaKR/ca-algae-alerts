@@ -27,11 +27,8 @@ ADVISORIES_URL = (
     "https://www.oregon.gov/oha/PH/HEALTHYENVIRONMENTS/RECREATION/"
     "HARMFULALGAEBLOOMS/Pages/Blue-GreenAlgaeAdvisories.aspx"
 )
-# OHA's GovDelivery topic for cyanobacteria advisories (ORHA_197), as the
-# 2026-10-12 state research recorded it. Empty leaves the sentence out.
-ALERT_SIGNUP_URL = (
-    "https://public.govdelivery.com/accounts/ORHA/subscriber/new?topic_id=ORHA_197"
-)
+# No alert sign-up link: none was verified on OHA's page, so none is shown
+# (owner, 2026-12-08). Add one only after reading it on OHA's own page.
 
 ASKED_ON = dt.date(2026, 11, 2)
 ANSWERED_ON = dt.date(2026, 12, 8)
@@ -48,7 +45,6 @@ POINTS: tuple[str, ...] = (
 )
 
 LINK_TEXT = "Current cyanobacteria advisories, on the Oregon Health Authority's website"
-SIGNUP_TEXT = "Sign up for OHA's advisory alerts"
 HOME_LINK_TEXT = "the Oregon Health Authority's current advisories page"
 
 

@@ -68,7 +68,7 @@
 
 <h2 id="oregon">Oregon</h2>
 <p>{{ site_name }} does not list Oregon's cyanobacteria (toxic algae) advisories. We asked the {{ oregon.AGENCY }} ({{ oregon.AGENCY_SHORT }}) whether we could republish its list. On {{ oregon.ANSWERED_ON|date }} {{ oregon.AGENCY_SHORT }} asked us to link to its page and not copy it, because its advisories change and a copy can be out of date. The link below is all of {{ site_name }}'s Oregon coverage: no Oregon water has a page, a status or a date on this site.</p>
-<p><a href="{{ oregon.ADVISORIES_URL }}">{{ oregon.LINK_TEXT }}</a>{% if oregon.ALERT_SIGNUP_URL %} &middot; <a href="{{ oregon.ALERT_SIGNUP_URL }}">{{ oregon.SIGNUP_TEXT }}</a>{% endif %}</p>
+<p><a href="{{ oregon.ADVISORIES_URL }}">{{ oregon.LINK_TEXT }}</a></p>
 <p>{{ oregon.AGENCY_SHORT }}'s points for anyone going to the water, in our words:</p>
 <ul>
   {% for point in oregon.POINTS %}

@@ -2045,9 +2045,10 @@ all of Lake Notice's Oregon coverage.
   phrase. It says a water that is not on OHA's page may still have a bloom,
   and that OHA has not reviewed or approved the page. It never says a water
   is safe, clear or free of an advisory.
-- **The alert sign-up link** is OHA's GovDelivery topic as the 2026-10-12
-  state research recorded it. An empty `oregon.ALERT_SIGNUP_URL` leaves the
-  sentence out.
+- **No alert sign-up link** (owner, 2026-12-08). OHA's advisories page, as
+  read on 2026-12-08, showed none, and a GovDelivery address built from the
+  2026-10-12 state research was never opened. So the site names no sign-up.
+  One is added only after it is read on OHA's own page.
 - **Errors on OHA's page** go to OHA's program by email, as OHA asked. The
   address stays in the owner's correspondence.
 
@@ -2055,9 +2056,9 @@ Tests: `pipeline/tests/test_oregon_link_only.py`. No reader, flag, source,
 listed state or fixture for Oregon; the list's address appears nowhere in
 the package, workflows or fixtures; a snapshot with an Oregon record is
 refused; a build has no `state/or/`, no `water/or-*` and no Oregon record;
-the about section's words are pinned exactly and hold two links and no
-table, time or status; only the home page, the about page and llms.txt
+the about section's words are pinned exactly and hold one link and no
+table, time, status or alert sign-up; only the home page, the about page and llms.txt
 mention Oregon. Negative controls: a re-registered reader, an Oregon water
-by state and by id, an Oregon source, an added row, and four status or
-clearance sentences are each caught. `test_flagged_states.py` keeps its
+by state and by id, an Oregon source, an added row, an alert sign-up link,
+and four status or clearance sentences are each caught. `test_flagged_states.py` keeps its
 flag, review and byte-identity tests on Kansas.

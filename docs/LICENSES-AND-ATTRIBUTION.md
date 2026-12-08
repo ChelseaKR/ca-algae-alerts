@@ -55,7 +55,7 @@ What Lake Notice does with it:
 | What | Where | Rule |
 |---|---|---|
 | One link to OHA's page, <https://www.oregon.gov/oha/PH/HEALTHYENVIRONMENTS/RECREATION/HARMFULALGAEBLOOMS/Pages/Blue-GreenAlgaeAdvisories.aspx> (read once on 2026-12-08: 200, "Current Cyanobacteria Advisories") | The about page's Oregon section, one line on the home page, one line in llms.txt | No Oregon water's name, status, date, county or toxin note is copied, shown or stored. No reader, flag, source entry or fixture exists (`pipeline/src/caalgae/oregon.py`; `pipeline/tests/test_oregon_link_only.py`) |
-| A link to OHA's advisory alert sign-up (GovDelivery topic ORHA_197, recorded by the 2026-10-12 state research) | The about page's Oregon section | Left out if `oregon.ALERT_SIGNUP_URL` is empty |
+| No alert sign-up link | Nowhere | Not shown: none was verified on OHA's own page (owner, 2026-12-08). One is added only after it is read there |
 | OHA's points, in plain words, with "when in doubt, stay out" quoted as OHA's phrase | The about page's Oregon section | The section says OHA has not reviewed or approved the page |
 
 The earlier terms reading still stands for the record:

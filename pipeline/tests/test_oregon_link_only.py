@@ -39,7 +39,7 @@ SECTION_TEXT = (
     "date. The link below is all of Lake Notice's Oregon coverage: no Oregon "
     "water has a page, a status or a date on this site. "
     "Current cyanobacteria advisories, on the Oregon Health Authority's "
-    "website · Sign up for OHA's advisory alerts "
+    "website "
     "OHA's points for anyone going to the water, in our words: "
     "Not every water in Oregon is monitored for blooms or their toxins. "
     "Conditions can change quickly. Check OHA's page as close as you can to "
@@ -248,12 +248,9 @@ def test_the_about_section_says_exactly_this(built: Path) -> None:
     assert words(section(built)) == SECTION_TEXT
 
 
-def test_the_section_has_two_links_and_no_rows(built: Path) -> None:
+def test_the_section_has_one_link_and_no_rows(built: Path) -> None:
     raw = section(built)
-    assert _HREF.findall(html.unescape(raw)) == [
-        oregon.ADVISORIES_URL,
-        oregon.ALERT_SIGNUP_URL,
-    ]
+    assert _HREF.findall(html.unescape(raw)) == [oregon.ADVISORIES_URL]
     assert oregon.ADVISORIES_URL.startswith("https://www.oregon.gov/oha/")
     assert raw.count("<li>") == len(oregon.POINTS) + 1
     for mark in ("<table", "<tr", "<time", "<dl", "<img", 'class="status'):
@@ -306,15 +303,26 @@ def test_an_added_row_changes_the_section(built: Path) -> None:
     assert sabotaged.count("<li>") != len(oregon.POINTS) + 1
 
 
-def test_without_a_sign_up_link_the_section_has_one_link(
-    built: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(oregon, "ALERT_SIGNUP_URL", "")
-    out = tmp_path / "site"
-    site.build_site(snapshot(built), out)
-    raw = section(out)
-    assert _HREF.findall(html.unescape(raw)) == [oregon.ADVISORIES_URL]
-    assert "Sign up" not in words(raw)
+def signup_problems(text: str) -> list[str]:
+    """An alert sign-up link or sentence, which was never verified."""
+    return re.findall(r"govdelivery|subscriber|sign[- ]?up|subscribe", text, re.I)
+
+
+def test_no_unverified_sign_up_link_anywhere(built: Path) -> None:
+    assert not hasattr(oregon, "ALERT_SIGNUP_URL")
+    assert not hasattr(oregon, "SIGNUP_TEXT")
+    assert signup_problems(section(built)) == []
+    for name in ("index.html", "llms.txt"):
+        text = (built / name).read_text(encoding="utf-8")
+        assert "govdelivery" not in text.lower(), name
+
+
+def test_sign_up_check_catches_a_sign_up_link(built: Path) -> None:
+    raw = section(built)
+    link = '<a href="https://public.govdelivery.com/x">Sign up for alerts</a>'
+    sabotaged = raw.replace("</a></p>", f"</a> {link}</p>", 1)
+    assert sabotaged != raw  # the sabotage applied
+    assert signup_problems(sabotaged) != []
 
 
 def test_home_points_to_the_agency_and_to_the_reason(built: Path) -> None:

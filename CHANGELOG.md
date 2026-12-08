@@ -10,7 +10,7 @@ Keep a Changelog, and versions follow Semantic Versioning.
 - Oregon is link-only, at the Oregon Health Authority's request of
   2026-12-08 (docs/DECISIONS.md 0047). The about page has an Oregon section
   (`about/#oregon`) that says Lake Notice does not list Oregon's advisories,
-  links to OHA's current advisories page and its alert sign-up, and carries
+  links to OHA's current advisories page, and carries
   OHA's points in plain words; the home page and llms.txt each get one line.
   No Oregon water's name, status or date is shown. No page, title, H1 or
   description changes.
