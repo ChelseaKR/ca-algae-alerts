@@ -12,6 +12,9 @@ records are normalized in the agency's own words, and a review file is
 written to ``--state-review-out`` when given. Its records never enter the
 history, the snapshot, the site or the app. Wiring a state into those is a
 later change, made only after the agency's written yes.
+
+Oregon had a reader here until 2026-12-08, when the Oregon Health Authority
+asked for a link instead (DECISIONS 0047). It is gone, with its flag.
 """
 
 from __future__ import annotations
@@ -25,10 +28,10 @@ from pathlib import Path
 
 import httpx
 
-from caalgae import fetch, iowa, kansas, oregon
+from caalgae import fetch, iowa, kansas
 from caalgae.history import record_to_json
 from caalgae.normalize import Normalized
-from caalgae.sources import IA_DNR_BEACHES, KS_KDHE_HAB, OR_OHA_HAB, Source
+from caalgae.sources import IA_DNR_BEACHES, KS_KDHE_HAB, Source
 
 
 class FlagError(ValueError):
@@ -45,9 +48,6 @@ class Reader:
 
 
 READERS: dict[str, Reader] = {
-    "OR": Reader(
-        "OR", "LN_ENABLE_OREGON", OR_OHA_HAB, oregon.fetch_pages, oregon.normalize
-    ),
     "KS": Reader(
         "KS", "LN_ENABLE_KANSAS", KS_KDHE_HAB, kansas.fetch_pages, kansas.normalize
     ),
@@ -73,7 +73,7 @@ def enabled(environ: Mapping[str, str] | None = None) -> list[Reader]:
 
 
 def parse_fixtures(values: list[str]) -> dict[str, list[Path]]:
-    """``--state-fixture OR=path`` (repeatable; a state's pages in order)."""
+    """``--state-fixture KS=path`` (repeatable; a state's pages in order)."""
     out: dict[str, list[Path]] = {}
     for value in values:
         state, sep, path = value.partition("=")

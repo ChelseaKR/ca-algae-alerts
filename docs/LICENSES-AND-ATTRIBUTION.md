@@ -15,6 +15,7 @@ Read before the first pipeline fetch, 2026-10-12. **Unknown = not used**
 |---|---|---|---|---|---|
 | Missouri DNR, Harmful Algal Blooms (public water bodies), `https://gis.dnr.mo.gov/host/rest/services/wqm/HAB_SUBMIT_POINTS/MapServer/6` | Only `objectid`, `WBName`, `HABODat`, `BloomStat`, `CaseStatus`, `DissDat`, `WBType` and the point. Never the agency, owner, reporter or free-text fields. | `https://mo.gov/data-policy`, read 2026-10-12: "Applications using data supplied by this site must include the following disclaimers on their sites: “The data made available here has been modified for use from its original source, which is the State of Missouri. THE STATE OF MISSOURI MAKES NO REPRESENTATIONS OR WARRANTY AS TO THE COMPLETENESS, ACCURACY, TIMELINESS, OR CONTENT OF ANY DATA MADE AVAILABLE THROUGH THIS SITE. THE STATE OF MISSOURI EXPRESSLY DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE. The data is subject to change as modifications and updates are complete. It is understood that the information contained in the Web feed is being used at one’s own risk.”" And: "The State of Missouri reserves the right to modify and/or discontinue providing any or all of the data feeds at any time and to require the termination of any and all displaying, distributing or otherwise using any or all of the data for any reason including, without limitation, your violation of any provision of these Terms of Use." | Not prohibited; no commercial carve-out either way | The disclaimer, verbatim, on every Missouri page, the Missouri state page and the about page, linked from every page's footer; and the app's Missouri lake screens and About. Revocable: `sources.MO_DNR_HAB.enabled` turns Missouri off in one place. Whether mo.gov's policy covers gis.dnr.mo.gov is an owner judgment (the research lane's note). Re-read 2026-10-30: the policy text is unchanged, and dnr.mo.gov's footer links it. The department's map disclaimer ("general purposes only") is quoted beside the data. If the layer is gone or changed, Missouri is hidden (DECISIONS 0019). | One request per daily run; 278 cases since 2017 |
 | U.S. EPA CyAN (CyANWeb backend), `https://qed.epa.gov/cyanweb/` | Waterbody list (name, id, state, area, centroid) and, for matched California and Missouri lakes, the weekly cells/mL series at CyAN's centroid. Nothing personal exists in either. | No license is stated on the API. `https://www.epa.gov/web-policies-and-procedures/epa-disclaimers` (via the research lane, read 2026-10-12): "geospatial data produced by the EPA is by default in the public domain … under 17 U.S.C. § 105". EPA calls CyANWeb "an experimental application … provisional … a research level tool". The research rated the API formally Unclear and the federal default Clear; the owner approved adding it on 2026-10-12. | Public domain by federal default | Credited on every lake page with an estimate and in About; "EPA does not endorse this site." | List once, then one request per matched lake, 2 s apart, at most weekly (85 lakes on 2026-10-12) |
+| U.S. Census Bureau, county adjacency file, 2024 edition, `https://www2.census.gov/geo/docs/reference/county_adjacency/county_adjacency2024.txt` | Only which California counties share a border, 144 pairs, copied into `pipeline/src/caalgae/county_adjacency.py` by hand once (DECISIONS 0034). Nothing is fetched at build time. | A U.S. government work, public domain under 17 U.S.C. § 105. `https://www2.census.gov/robots.txt`, read 2026-11-05, has rules only for named crawlers and none for others. File SHA-256 at download: `912ca408163016864fe64aaf667b53ad03a19ce4acbc586d3ac508395bdac980`. | Public domain | Not required. Cited in the module's header. | Once; county lines change rarely |
 
 ## New York yearly bloom history (added 2026-11-02; turned on by DECISIONS 0021)
 
@@ -28,18 +29,51 @@ robots.txt: `https://data.ny.gov/robots.txt`, read 2026-11-02: 200,
 `fetch.guard_url`. Not used: New York's live NYHABS map and DEC's pages,
 which are linked for readers only.
 
-## Pending, not used: Oregon and Kansas (added 2026-11-06; DECISIONS 0037)
+## Oregon: link only (answered 2026-12-08; DECISIONS 0047)
 
-Readers are built behind flags that are off. **Unknown = not used.**
+**Not used, and not pending.** Lake Notice asked the Oregon Health Authority
+(OHA) on 2026-11-02 whether it may republish Oregon's recreational
+cyanobacteria advisories. OHA's Recreational Waters Specialist answered by
+email on 2026-12-08. The answer, in summary:
+
+- OHA asks for a hyperlink to the information on its page, to keep outdated
+  or wrong information from spreading, because the material changes from
+  time to time. Lake Notice had written that it would not use the data if
+  OHA preferred that, so it does not.
+- OHA recommends no checking frequency. People should check as close as
+  they can to the time of their activity.
+- Points for a disclaimer: not all waterbodies in Oregon are monitored for
+  blooms or cyanotoxins; conditions can change quickly; know the signs of a
+  bloom before going into a waterbody; and OHA's phrase, "when in doubt,
+  stay out".
+- OHA's list carries no coordinates.
+- Errors on OHA's page are reported to its harmful algae bloom program by
+  email. The address is in the owner's correspondence and is not kept here.
+
+What Lake Notice does with it:
+
+| What | Where | Rule |
+|---|---|---|
+| One link to OHA's page, <https://www.oregon.gov/oha/PH/HEALTHYENVIRONMENTS/RECREATION/HARMFULALGAEBLOOMS/Pages/Blue-GreenAlgaeAdvisories.aspx> (read once on 2026-12-08: 200, "Current Cyanobacteria Advisories") | The about page's Oregon section, one line on the home page, one line in llms.txt | No Oregon water's name, status, date, county or toxin note is copied, shown or stored. No reader, flag, source entry or fixture exists (`pipeline/src/caalgae/oregon.py`; `pipeline/tests/test_oregon_link_only.py`) |
+| No alert sign-up link | Nowhere | Not shown: none was verified on OHA's own page (owner, 2026-12-08). One is added only after it is read there |
+| OHA's points, in plain words, with "when in doubt, stay out" quoted as OHA's phrase | The about page's Oregon section | The section says OHA has not reviewed or approved the page |
+
+The earlier terms reading still stands for the record:
+<https://www.oregon.gov/pages/terms-and-conditions.aspx>, read 2026-11-02,
+grants no reuse right. `https://www.oregon.gov/robots.txt`, read 2026-11-06
+and again 2026-12-08: 200, disallows `/_layouts`, `/_vti_bin` and search
+pages, nothing under `/oha/`.
+
+## Pending, not used: Kansas (added 2026-11-06; DECISIONS 0037)
+
+A reader is built behind a flag that is off. **Unknown = not used.**
 
 | Source | What the reader would take | Terms found (verbatim, where, date read) | Commercial reuse | Status |
 |---|---|---|---|---|
-| Oregon Health Authority, Current Cyanobacteria Advisories (SharePoint list behind <https://www.oregon.gov/oha/PH/HEALTHYENVIRONMENTS/RECREATION/HARMFULALGAEBLOOMS/Pages/Blue-GreenAlgaeAdvisories.aspx>) | `ID`, `Title`, `Waterbody`, `County`, `Status`, `Date`, `Details`, `Toxin_x002f_Measure`, `Display_x002d_On_x002d_Page` | <https://www.oregon.gov/pages/terms-and-conditions.aspx>, read 2026-11-02: no reuse grant; "You agree to hold harmless and indemnify Oregon and its agencies and officers from and against any damages and liability based on or arising out of your access or use of content on any of the Sites." | Unknown | Permission asked 2026-11-02 (hab.health@oha.oregon.gov). Not used |
 | Kansas Department of Health and Environment, HAB status (`https://maps.kdhe.ks.gov/kdhe_doe/rest/services/HAB/HAB_Manager_Status_Map/MapServer/6`) | `waterbody_id`, `waterbody_name`, `status`, `Status_Set_Date`, `LATITUDE`, `LONGITUDE` | The layer states no license (`copyrightText` blank, read 2026-11-06). kdhe.ks.gov's own pages sit behind a bot wall (robots.txt 403), so its copyright page was not read. | Unknown | Permission asked 2026-11-02 (KDHE HAB program coordinator). Not used |
 
-robots.txt, read 2026-11-06: `https://www.oregon.gov/robots.txt` 200,
-disallows `/_layouts`, `/_vti_bin` and search pages, nothing under `/oha/`
-or `_api`; `https://maps.kdhe.ks.gov/robots.txt` 404 (no rules under 0011).
+robots.txt, read 2026-11-06: `https://maps.kdhe.ks.gov/robots.txt` 404 (no
+rules under 0011).
 
 ## Pending, not used: Iowa (added 2026-11-06; DECISIONS 0038)
 
