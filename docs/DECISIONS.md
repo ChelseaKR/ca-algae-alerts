@@ -1500,6 +1500,11 @@ and at AX5.
 
 ## 0037 — Oregon and Kansas readers are built and tested behind flags that are off (2026-11-06)
 
+**Amended by 0047 (2026-12-08):** the Oregon Health Authority asked for a
+link instead. The Oregon reader, its flag, its source entry and its invented
+fixture are removed. Everything below about Oregon is the record of what was
+built, not what exists. Kansas is unchanged.
+
 (0020 to 0036 are on main or on open branches, so this is the next free
 number.)
 
@@ -2004,3 +2009,56 @@ words, and has negative controls: each old passage put back, the old
 support description, and a phrase broken across lines are each caught. It
 replaces `test_support_app_section.py`, which asserted the "not released"
 wording.
+
+## 0047 — Oregon is link-only, at the Oregon Health Authority's request (owner, 2026-12-08)
+
+Lake Notice asked the Oregon Health Authority (OHA) on 2026-11-02 whether it
+may republish Oregon's recreational cyanobacteria advisories, and wrote that
+it would not use the data if OHA preferred that. OHA's Recreational Waters
+Specialist answered by email on 2026-12-08: OHA asks for a hyperlink to the
+information on its page, to keep outdated or wrong information from
+spreading, because the material changes. The summary of the answer is in
+docs/LICENSES-AND-ATTRIBUTION.md. So Oregon is one link, and that link is
+all of Lake Notice's Oregon coverage.
+
+- **Nothing is copied.** No Oregon water's name, status, date, county or
+  toxin note is shown, stored or fetched. This amends 0037: the Oregon
+  reader, `LN_ENABLE_OREGON`, `sources.OR_OHA_HAB` and the invented fixture
+  `or-list.json` are removed, so no flag can read OHA's list again, even for
+  review. `pipeline/src/caalgae/oregon.py` now holds the link, the wording
+  and a guard.
+- **The guard.** `oregon.refuse_oregon_records` runs first in every site
+  build and refuses a snapshot with a water whose state is OR, a water id
+  that starts `or-`, or a source whose state is OR. A refused build writes
+  nothing and leaves the last built site as it was.
+- **Where the link is.** A section on the about page (`about/#oregon`), one
+  line under "Find a lake" on the home page, and one line in llms.txt. It
+  adds no page, URL or page family and changes no title, H1 or description,
+  so the template freeze 0020 names stands, as with 0043 and 0046. A page of
+  its own (`/state/or/`) is not built; that would be a later decision.
+- **The words.** The section says Lake Notice does not list Oregon's
+  advisories and why, that the link is the whole of the Oregon coverage,
+  and that no Oregon water has a page, a status or a date here. It carries
+  OHA's points in plain words: not every water is monitored; conditions can
+  change quickly, so check as close as possible to the time you go; learn
+  the signs of a bloom first. "When in doubt, stay out" is quoted as OHA's
+  phrase. It says a water that is not on OHA's page may still have a bloom,
+  and that OHA has not reviewed or approved the page. It never says a water
+  is safe, clear or free of an advisory.
+- **No alert sign-up link** (owner, 2026-12-08). OHA's advisories page, as
+  read on 2026-12-08, showed none, and a GovDelivery address built from the
+  2026-10-12 state research was never opened. So the site names no sign-up.
+  One is added only after it is read on OHA's own page.
+- **Errors on OHA's page** go to OHA's program by email, as OHA asked. The
+  address stays in the owner's correspondence.
+
+Tests: `pipeline/tests/test_oregon_link_only.py`. No reader, flag, source,
+listed state or fixture for Oregon; the list's address appears nowhere in
+the package, workflows or fixtures; a snapshot with an Oregon record is
+refused; a build has no `state/or/`, no `water/or-*` and no Oregon record;
+the about section's words are pinned exactly and hold one link and no
+table, time, status or alert sign-up; only the home page, the about page and llms.txt
+mention Oregon. Negative controls: a re-registered reader, an Oregon water
+by state and by id, an Oregon source, an added row, an alert sign-up link,
+and four status or clearance sentences are each caught. `test_flagged_states.py` keeps its
+flag, review and byte-identity tests on Kansas.

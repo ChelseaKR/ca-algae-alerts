@@ -13,6 +13,8 @@ from __future__ import annotations
 import datetime as dt
 from typing import TYPE_CHECKING, Any
 
+from caalgae import oregon
+
 if TYPE_CHECKING:
     from caalgae.site import SiteBuilder
 
@@ -114,6 +116,12 @@ def render(builder: SiteBuilder) -> str:
             f"- [New York bloom history]({base}/state/ny/): yearly bloom history only, "
             "not current advisories"
         )
+    # Oregon is one link and no records (DECISIONS 0047).
+    lines.append(
+        f"- [{oregon.AGENCY}: current cyanobacteria advisories]"
+        f"({oregon.ADVISORIES_URL}): Oregon is not listed on this site, at the "
+        "agency's request; this is the agency's own page, not a page of this site"
+    )
     lines += [
         f"- [Dogs and algae]({base}/dogs/): how to read an advisory before a trip with a dog",
         f"- [Where to check]({base}/where-to-check/): the agencies' own maps and notices",

@@ -35,6 +35,7 @@ from caalgae import (
     levels,
     llms,
     newyork,
+    oregon,
     where_to_check,
     wording,
 )
@@ -961,6 +962,8 @@ class SiteBuilder:
             "unavailable": self.unavailable,
             "ny_history": ny_history is not None,
             "ny_attribution": newyork.ATTRIBUTION,
+            # Oregon is one link and no records (DECISIONS 0047).
+            "oregon": oregon,
         }
         self.waters = [display_water(w) for w in snap["waterbodies"]]
         # Titles add the county when the source's name is shared (0009), so a
@@ -1646,6 +1649,9 @@ class SiteBuilder:
             indexnow.copy_key_file(Path(__file__).parent / "templates", self.out)
 
     def build(self) -> None:
+        # Oregon is link-only (DECISIONS 0047): refused before anything is
+        # written or removed.
+        oregon.refuse_oregon_records(self.snap)
         if self.out.exists():
             shutil.rmtree(self.out)
         self.out.mkdir(parents=True)
