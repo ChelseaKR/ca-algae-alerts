@@ -289,5 +289,62 @@
   },
   "winter.dogs_page_some_months": {
     "status": "draft"
+  },
+  "swim.heading": {
+    "status": "draft"
+  },
+  "swim.cannot_say": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.advisory": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.guidance.caution": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.guidance.warning": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.guidance.danger": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.guidance.algal_mat": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.guidance.other_advisory": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.generic": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.not_advisory": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.unknown_level": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.unclassified": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.check": {
+    "status": "draft",
+    "safety": true
+  },
+  "swim.own_page": {
+    "status": "draft"
+  },
+  "swim.covers": {
+    "status": "draft"
   }
 }

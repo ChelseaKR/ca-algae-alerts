@@ -1,4 +1,8 @@
-"""Oregon and Kansas readers, built behind flags that are off (DECISIONS 0037).
+"""The Kansas reader, built behind a flag that is off (DECISIONS 0037).
+
+Oregon had a reader here too. It was removed on 2026-12-08, when the Oregon
+Health Authority asked for a link instead (DECISIONS 0047,
+test_oregon_link_only.py).
 
 Every fixture under fixtures/states-invented/ is written by hand in the
 agency's format with invented waters and values; no agency data is committed.
@@ -16,18 +20,16 @@ import httpx
 import pytest
 from paths import CYAN_CACHE, FIXTURES, MO_POINTS, PAGE, TRAPS
 
-from caalgae import cli, fetch, flagged, kansas, oregon, sources
+from caalgae import cli, fetch, flagged, kansas, sources
 
 INVENTED = FIXTURES / "states-invented"
 KS_PAGES = [INVENTED / "ks-page-1.json", INVENTED / "ks-page-2.json"]
-OR_LIST = INVENTED / "or-list.json"
 RUN = dt.date(2026, 10, 12)
 ROOT = Path(__file__).resolve().parents[2]
-FLAGS = ("LN_ENABLE_OREGON", "LN_ENABLE_KANSAS")
+FLAGS = ("LN_ENABLE_KANSAS",)
 # Every registered flag, Iowa's included (DECISIONS 0038; test_flagged_iowa.py).
 ALL_FLAGS = (*FLAGS, "LN_ENABLE_IOWA")
 ADVISORY_WORDS = {
-    "OR": oregon.ADVISORY_STATUSES | oregon.END_STATUSES,
     "KS": kansas.ADVISORY_STATUSES | {kansas.END_STATUS} | kansas.UNREAD_STATUSES,
 }
 
@@ -49,10 +51,6 @@ def ks_records() -> dict[str, kansas.Record]:
     return {r.id: r for r in kansas.normalize(pages, RUN).records}
 
 
-def or_records() -> dict[str, oregon.Record]:
-    return {r.id: r for r in oregon.normalize([OR_LIST.read_bytes()], RUN).records}
-
-
 # ---- the flags ----------------------------------------------------------
 
 
@@ -70,10 +68,10 @@ def test_any_other_value_refuses(value: str) -> None:
 
 
 def test_each_flag_turns_on_its_own_state_and_nothing_else() -> None:
-    assert [r.state for r in flagged.enabled({"LN_ENABLE_OREGON": "1"})] == ["OR"]
     assert [r.state for r in flagged.enabled({"LN_ENABLE_KANSAS": "1"})] == ["KS"]
-    both = flagged.enabled(dict.fromkeys(FLAGS, "1"))
-    assert sorted(r.state for r in both) == ["KS", "OR"]
+    assert [r.state for r in flagged.enabled({"LN_ENABLE_IOWA": "1"})] == ["IA"]
+    both = flagged.enabled(dict.fromkeys(ALL_FLAGS, "1"))
+    assert sorted(r.state for r in both) == ["IA", "KS"]
 
 
 def test_the_flags_are_distinct_and_the_sources_are_off_and_unlisted() -> None:
@@ -85,11 +83,7 @@ def test_the_flags_are_distinct_and_the_sources_are_off_and_unlisted() -> None:
         assert reader.source.id not in sources.SOURCES
         assert reader.source not in sources.enabled_sources()
         assert reader.source.state == reader.state
-    assert set(sources.FLAGGED_SOURCES) == {
-        "or-oha-hab",
-        "ks-kdhe-hab",
-        "ia-dnr-beaches",
-    }
+    assert set(sources.FLAGGED_SOURCES) == {"ks-kdhe-hab", "ia-dnr-beaches"}
 
 
 def test_no_workflow_mentions_a_flag_or_the_review_options() -> None:
@@ -192,7 +186,7 @@ def test_a_default_run_never_reaches_the_network_for_them(
 def test_a_fixture_never_turns_a_state_on(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    code = cli.main(build_args(tmp_path, "--state-fixture", f"OR={OR_LIST}"))
+    code = cli.main(build_args(tmp_path, "--state-fixture", f"KS={KS_PAGES[0]}"))
     assert code == 2
     assert "its flag is off" in capsys.readouterr().err
     assert not (tmp_path / "history.json").exists()
@@ -208,7 +202,7 @@ def test_a_bad_flag_refuses_the_run_before_anything_is_written(
     assert not (tmp_path / "history.json").exists()
 
 
-@pytest.mark.parametrize("value", ["OR", "=x", "TX=x", "OR="])
+@pytest.mark.parametrize("value", ["KS", "=x", "TX=x", "KS=", "OR=x"])
 def test_a_malformed_fixture_option_refuses(value: str) -> None:
     with pytest.raises(flagged.FlagError):
         flagged.parse_fixtures([value])
@@ -231,8 +225,6 @@ def test_flag_on_writes_review_files_and_publishes_nothing(
         tmp_path / "on",
         capsys,
         "--state-fixture",
-        f"OR={OR_LIST}",
-        "--state-fixture",
         f"KS={KS_PAGES[0]}",
         "--state-fixture",
         f"KS={KS_PAGES[1]}",
@@ -241,9 +233,8 @@ def test_flag_on_writes_review_files_and_publishes_nothing(
     )
     # The published outputs are the default build's, byte for byte.
     assert on == default
-    assert "OR review only, not published" in printed
     assert "KS review only, not published" in printed
-    for state in ("or", "ks"):
+    for state in ("ks",):
         doc = json.loads((review / f"{state}-review.json").read_text(encoding="utf-8"))
         assert doc["not_published"].startswith("Review only.")
         assert doc["source"]["license"].startswith("unknown")
@@ -260,12 +251,12 @@ def test_flag_on_writes_review_files_and_publishes_nothing(
 def test_the_review_directory_may_not_be_inside_the_site(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("LN_ENABLE_OREGON", "1")
+    monkeypatch.setenv("LN_ENABLE_KANSAS", "1")
     code = cli.main(
         build_args(
             tmp_path,
             "--state-fixture",
-            f"OR={OR_LIST}",
+            f"KS={KS_PAGES[0]}",
             "--state-review-out",
             str(tmp_path / "site" / "review"),
         )
@@ -276,41 +267,56 @@ def test_the_review_directory_may_not_be_inside_the_site(
 
 
 def test_flag_on_without_a_review_directory_only_prints(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], small_kansas: None
 ) -> None:
     flagged.review(
         run_date=RUN,
-        fixtures={"OR": [OR_LIST]},
+        fixtures={"KS": KS_PAGES},
         out_dir=None,
         site_out=None,
-        environ={"LN_ENABLE_OREGON": "1"},
+        environ={"LN_ENABLE_KANSAS": "1"},
     )
-    assert "OR review only" in capsys.readouterr().out
+    assert "KS review only" in capsys.readouterr().out
     assert list(tmp_path.iterdir()) == []
 
 
 def test_flag_on_without_a_fixture_reads_through_the_reader(
+    monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    small_kansas: None,
 ) -> None:
-    body = OR_LIST.read_bytes()
+    bodies = [p.read_bytes() for p in KS_PAGES]
+    handed: list[httpx.Client] = []
 
-    def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/robots.txt":
-            return httpx.Response(404)
-        return httpx.Response(200, content=body)
+    def fetch_pages(client: httpx.Client) -> list[bytes]:
+        handed.append(client)
+        return bodies
+
+    reader = flagged.READERS["KS"]
+    monkeypatch.setitem(
+        flagged.READERS,
+        "KS",
+        flagged.Reader(
+            reader.state, reader.flag, reader.source, fetch_pages, reader.normalize
+        ),
+    )
+    made: list[httpx.Client] = []
 
     def client() -> httpx.Client:
-        return httpx.Client(transport=httpx.MockTransport(handler))
+        transport = httpx.MockTransport(lambda _request: httpx.Response(500))
+        made.append(httpx.Client(transport=transport))
+        return made[-1]
 
     flagged.review(
         run_date=RUN,
         fixtures={},
         out_dir=None,
         site_out=None,
-        environ={"LN_ENABLE_OREGON": "1"},
+        environ={"LN_ENABLE_KANSAS": "1"},
         client_factory=client,
     )
-    assert "OR review only" in capsys.readouterr().out
+    assert handed == made and len(made) == 1
+    assert "KS review only" in capsys.readouterr().out
 
 
 # ---- Kansas ---------------------------------------------------------------
@@ -513,188 +519,11 @@ def test_kansas_fetch_hands_a_non_json_page_to_normalize() -> None:
         kansas.normalize(pages, RUN)
 
 
-# ---- Oregon ---------------------------------------------------------------
-
-
-def test_oregon_keeps_oha_s_words_and_strips_its_markup() -> None:
-    records = or_records()
-    advisory = records["or-901-2026-07-10-advisory-in-effect"]
-    assert (advisory.level, advisory.tier, advisory.state) == (
-        "Advisory in effect",
-        "other_advisory",
-        "OR",
-    )
-    assert advisory.date == dt.date(2026, 7, 10)  # Pacific midnight
-    assert advisory.water_name == "Invented Lake"
-    assert advisory.county_text == "Lane"
-    assert advisory.landmark == "Invented Lake (north arm to the dam)"
-    assert advisory.detail == "Visible bloom. Microcystin 9.9 ug/L."
-    assert (advisory.lat, advisory.lon) == (None, None)
-    assert advisory.water_key == "or|lane|invented lake"
-    river = records["or-903-2026-08-21-precaution-in-effect"]
-    assert (river.tier, river.landmark, river.detail) == (
-        "other_advisory",
-        "Invented River",
-        "",
-    )
-    assert records["or-904-2020-06-01-permanent-advisory"].detail == "Ongoing toxins."
-
-
-def test_oregon_reads_has_been_lifted_as_an_explicit_end_and_nothing_else() -> None:
-    records = or_records()
-    lifted = records["or-902-2026-09-30-precaution-has-been-lifted"]
-    assert (lifted.tier, lifted.explicit_no_advisory, lifted.end_kind) == (
-        "no_advisory",
-        True,
-        "lifted",
-    )
-    unknown = records["or-905-2026-08-01-boil-water-notice"]
-    assert (unknown.tier, unknown.is_unrecognized) == ("unknown", True)
-    for record in records.values():
-        assert record.explicit_no_advisory == (record.level in oregon.END_STATUSES)
-
-
-def test_oregon_quarantines_what_it_cannot_place() -> None:
-    result = oregon.normalize([OR_LIST.read_bytes()], RUN)
-    assert result.rows_read == 10
-    assert dict(result.quarantine) == {
-        "not shown on OHA's page": 1,
-        "status is not exactly one value": 1,
-        "missing date": 1,
-        "missing water name": 1,
-        "date outside 2007 to the run date": 1,
-    }
-    assert len(result.records) == 5
-
-
-def _or_variant(change: str) -> bytes:
-    data = json.loads(OR_LIST.read_bytes())
-    original = copy.deepcopy(data)
-    if change == "field":
-        del data["value"][2]["County"]
-    elif change == "next":
-        data["odata.nextLink"] = "https://www.oregon.gov/next"
-    elif change == "empty":
-        data["value"] = []
-    elif change == "shape":
-        data = {"d": data["value"]}
-    elif change == "none":
-        data["value"] = [data["value"][5]]
-    elif change == "duplicate":
-        data["value"].append(data["value"][0])
-    assert data != original, f"the {change} control did not change anything"
-    return json.dumps(data).encode()
-
-
-@pytest.mark.parametrize(
-    ("change", "match"),
-    [
-        ("field", "no longer has the fields"),
-        ("next", "more items than one answer"),
-        ("empty", "no items"),
-        ("shape", "no item list"),
-        ("none", "no item this pipeline can place"),
-    ],
-)
-def test_oregon_refuses_a_changed_list_whole(change: str, match: str) -> None:
-    with pytest.raises(oregon.OregonRefused, match=match):
-        oregon.normalize([_or_variant(change)], RUN)
-
-
-def test_oregon_counts_a_repeated_item_once() -> None:
-    result = oregon.normalize([_or_variant("duplicate")], RUN)
-    assert result.quarantine["the same list item twice"] == 1
-
-
-@pytest.mark.parametrize(
-    ("pages", "match"), [([], "not 0"), ([b"x", b"y"], "not 2"), ([b"<"], "not JSON")]
-)
-def test_oregon_refuses_an_answer_that_is_not_one_list(
-    pages: list[bytes], match: str
-) -> None:
-    with pytest.raises(oregon.OregonRefused, match=match):
-        oregon.normalize(pages, RUN)
-
-
-@pytest.mark.parametrize(
-    ("value", "expected"),
-    [
-        (None, ""),
-        (3, ""),
-        ("<div>​A&#160;B<br>C</div>", "A B C"),
-        ("plain", "plain"),
-    ],
-)
-def test_oregon_text_of(value: object, expected: str) -> None:
-    assert oregon.text_of(value) == expected
-
-
-@pytest.mark.parametrize("value", [None, "not a date", "2026-07-10T07:00:00", 5])
-def test_oregon_an_unreadable_date_is_missing(value: object) -> None:
-    assert oregon._date(value) is None
-
-
-def test_oregon_an_item_without_an_integer_id_is_quarantined() -> None:
-    data = json.loads(OR_LIST.read_bytes())
-    data["value"][0]["ID"] = "901"
-    result = oregon.normalize([json.dumps(data).encode()], RUN)
-    assert result.quarantine["missing list item id"] == 1
-
-
-def test_oregon_fetch_reads_robots_then_one_request_for_named_fields() -> None:
-    seen: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen.append(request)
-        if request.url.path == "/robots.txt":
-            return httpx.Response(
-                200,
-                text="User-agent: *\nDisallow: /_layouts\n",
-                headers={"content-type": "text/plain"},
-            )
-        return httpx.Response(200, content=OR_LIST.read_bytes())
-
-    client = httpx.Client(transport=httpx.MockTransport(handler))
-    assert oregon.fetch_pages(client) == [OR_LIST.read_bytes()]
-    assert seen[0].url.path == "/robots.txt"
-    assert len(seen) == 2
-    assert seen[1].headers["Accept"] == oregon.ACCEPT
-    assert seen[1].url.params["$select"] == ",".join(oregon.FIELDS)
-    assert "Author" not in str(seen[1].url)
-
-
-@pytest.mark.parametrize("robots", ["403", "disallow"])
-def test_oregon_fetch_stops_at_robots_and_requests_nothing_else(robots: str) -> None:
-    seen: list[str] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen.append(request.url.path)
-        if robots == "403":
-            return httpx.Response(403)
-        return httpx.Response(200, text="User-agent: *\nDisallow: /oha/\n")
-
-    client = httpx.Client(transport=httpx.MockTransport(handler))
-    with pytest.raises(fetch.RobotsOffLimits):
-        oregon.fetch_pages(client)
-    assert seen == ["/robots.txt"]
-
-
-def test_oregon_fetch_refuses_an_http_error() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/robots.txt":
-            return httpx.Response(404)
-        return httpx.Response(503)
-
-    client = httpx.Client(transport=httpx.MockTransport(handler))
-    with pytest.raises(fetch.FetchError, match="HTTP 503"):
-        oregon.fetch_pages(client)
-
-
 # ---- the copy rules -------------------------------------------------------
 
 
 def test_no_record_says_safe_or_clear(small_kansas: None) -> None:
-    for record in [*ks_records().values(), *or_records().values()]:
+    for record in ks_records().values():
         for text in (record.level, record.detail, record.landmark):
             lowered = text.lower()
             assert "safe" not in lowered

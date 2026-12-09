@@ -36,4 +36,5 @@
   {% if "MO" in states_present %}<li><a href="{{ root }}state/mo/">Missouri</a> (records since 2017)</li>{% endif %}
   {% if ny_history %}<li><a href="{{ root }}state/ny/">New York bloom history</a> (DEC's yearly summary of confirmed blooms; history only, with no current status)</li>{% endif %}
 </ul>
+<p id="oregon-link">Oregon is not listed here, at the {{ oregon.AGENCY }}'s request. Check <a href="{{ oregon.ADVISORIES_URL }}">{{ oregon.HOME_LINK_TEXT }}</a> (<a href="{{ root }}about/#oregon">why {{ site_name }} only links</a>).</p>
 {% endblock %}
