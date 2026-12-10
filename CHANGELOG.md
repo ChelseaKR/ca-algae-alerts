@@ -41,6 +41,13 @@ Keep a Changelog, and versions follow Semantic Versioning.
 
 ### Added
 
+- Winter records on each indexed water page (DECISIONS 0028): the state's
+  advisory records posted there in November through February, dated, by
+  winter; a water with none gets the not-a-finding sentence with the
+  state's own month counts, never a level or "no advisory". The dogs
+  section adds a winter line from November through February, and /dogs/
+  gains an "In winter" item. Spanish strings added as drafts. Ships
+  2026-12-01, after the ~11-25 dated-titles read.
 - A "Swimming at <water>" section on every indexed water page (merge on
   2026-11-26). It says the records cannot say if it is safe to swim there
   today, then gives the posted advisory and what that level's sign asks of
