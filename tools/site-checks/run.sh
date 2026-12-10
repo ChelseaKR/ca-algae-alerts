@@ -9,6 +9,9 @@
 #   3. axe-core on every page, which covers A11Y-01 and the A11Y-09 reflow
 #      check (axe.mjs).
 #   4. pa11y-ci with the axe runner, WCAG2AA, on every page (A11Y-03).
+#   4b. The same two checks on the pages that show Missouri's "data
+#      unavailable since" mode (docs/DECISIONS.md 0024), from a second build
+#      the next day whose Missouri layer answers an error.
 #   5. Lighthouse CI on four representative pages (home, about, a lake
 #      page, a county page), run three times each:
 #      accessibility >= 0.90 (A11Y-02); performance >= 0.90, script and
@@ -59,6 +62,34 @@ mkdir -p "$site"
   --history "$work/history.json" \
   --site-out "$site")
 
+# Missouri's "data unavailable since" mode (docs/DECISIONS.md 0024): the
+# next day's build, from the same history, whose Missouri layer answers an
+# error. Its pages are served beside the live site and get axe and pa11y too.
+down_site="$work/root/mo-unavailable/$prefix"
+mkdir -p "$down_site"
+cp "$work/history.json" "$work/history-down.json"
+printf '{"error": {"code": 404}}' > "$work/mo-gone.json"
+(cd "$root/pipeline" && uv run --frozen caalgae \
+  --fixture-page tests/fixtures/dataset-page-2026-10-12.html \
+  --fixture-csv tests/fixtures/responses-sample_2026-10-09.csv \
+  --mo-fixture "$work/mo-gone.json" \
+  --cyan-cache tests/fixtures/cyan-cache-traps.json \
+  --ny-history on \
+  --ny-cache tests/fixtures/ny \
+  --run-today 2026-10-13 \
+  --history "$work/history-down.json" \
+  --site-out "$down_site")
+down_file="$work/pages-mo-unavailable.txt"
+(cd "$down_site" && grep -rl --include='*.html' 'data unavailable since' . | LC_ALL=C sort) \
+  | sed -e 's#^\./##' -e 's#index\.html$##' -e 's#^$#./#' > "$down_file"
+# A build that did not reach the mode would leave this check with nothing
+# to examine, so the state page and at least one water page must be in it.
+if ! grep -qx 'state/mo/' "$down_file" || ! grep -q '^water/mo-' "$down_file"; then
+  echo "site-checks: the Missouri data-unavailable build has no state or water page in that mode" >&2
+  exit 1
+fi
+echo "   $(wc -l < "$down_file" | tr -d ' ') pages in Missouri's data-unavailable mode"
+
 # Every page, relative to the site root: "about/index.html" becomes
 # "about/", the home page "./", and 404.html stays as it is.
 pages_file="$work/pages.txt"
@@ -92,7 +123,8 @@ echo "== axe-core (A11Y-01, A11Y-09)"
 xargs node axe.mjs "$base" < "$pages_file"
 
 echo "== pa11y-ci, axe runner, WCAG2AA (A11Y-03)"
-python3 - "$base" "$pages_file" "$chrome" > "$work/pa11yci.json" <<'PY'
+pa11y() {
+python3 - "$1" "$2" "$chrome" > "$work/pa11yci.json" <<'PY'
 import json, sys
 base, pages_file, chrome = sys.argv[1:4]
 urls = [base + line.strip().removeprefix("./") for line in open(pages_file, encoding="utf-8") if line.strip()]
@@ -115,6 +147,13 @@ print(json.dumps({
 }))
 PY
 npx --no-install pa11y-ci --config "$work/pa11yci.json"
+}
+pa11y "$base" "$pages_file"
+
+echo "== axe-core and pa11y-ci on Missouri's data-unavailable pages (DECISIONS 0024)"
+down_base="http://127.0.0.1:$port/mo-unavailable/$prefix/"
+xargs node axe.mjs "$down_base" < "$down_file"
+pa11y "$down_base" "$down_file"
 
 echo "== Lighthouse CI (A11Y-02, PERF-02, OBS-23/25)"
 water="$(grep -m1 '^water/' "$pages_file")"
