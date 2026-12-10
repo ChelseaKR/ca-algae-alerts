@@ -1484,6 +1484,94 @@ links, identity (0009) unchanged, merged on or after 2026-11-26.
 
 Tests: `pipeline/tests/test_split_county_links.py`.
 
+## 0035 — Lake Notice's own look: a notice posted at the shore (2026-11-05)
+
+The owner asked for every monetized site to be as polished and as
+distinctive as Family Greenhouse (growth/design-parity-brief-2026-11-05.md).
+Lake Notice looked like Trout Truck: the same plain header band, system
+sans and tables. The two share water as a subject and an Apple 4.3(a) risk,
+so sameness is a business risk as well as a taste one. docs/DESIGN.md has
+the tokens and the reasons.
+
+- **Identity**: warm paper and deep-lake indigo ink, a sign-board-at-the-
+  shore mark (also the favicon), a DIN-style signage face for the wordmark,
+  headings and table heads, and depth contours as the only ornament. System
+  fonts only, so no page contacts another server. Trout Truck keeps its dark
+  green band, gold slab wordmark and Bitter headings; Lake Notice uses none
+  of them.
+- **Levels look like the state's posted signs.** The status box on a water
+  page is drawn as a notice: a band with the level's words, in Caution
+  yellow, Warning orange or Danger red, and one to three filled marks for
+  the rank. Missouri's levels get a slate band with no marks, since they are
+  not the same scale. Table rows get a small swatch before the level words.
+- **Color is never the only signal**: the words were always there; the band
+  is aria-hidden because the headline under it says the same thing.
+- **Nothing that is not an advisory looks like one.** A record that
+  recommends no advisory, or an undetermined one, gets a neutral dashed box
+  whose band says "Latest state record". No color on the site is green.
+- **Not changed**: URLs, titles, H1s, descriptions, every sentence on a
+  water page, and water.html.jinja itself, so the dated-title read and the
+  water-page PRs queued for 11-26 and 12-01 are not disturbed.
+
+Tests: `pipeline/tests/test_design_identity.py` checks band and table
+contrast at 4.5:1 or more in light and dark, three distinct level colors,
+no green token, the band words and marks per level, the neutral band for
+non-advisories, and the mark and favicon on every page, each with a
+negative control.
+
+### Addendum 2026-11-17: the mark as PNG files, so search results can show it
+
+The favicon above is an SVG file. Google Search shows a site's icon only
+from a file it can crawl in BMP, GIF, ICO, PNG, JPEG, PPM or TIFF, square,
+and it recommends a multiple of 48 px
+(developers.google.com/search/docs/appearance/favicon-in-search, read
+2026-11-17). SVG is not on that list, and on that day the live site had no
+icon at all: no page named one and `/favicon.ico` was a 404. The site's
+visitors come from Google, mostly on phones, where the icon sits beside
+each result.
+
+- The same mark ships as `assets/icon-48.png`, `icon-96.png` and
+  `icon-192.png`, linked from every page ahead of the SVG line, and as
+  `/favicon.ico` (16, 32 and 48 px) at the site root for clients that ask
+  for it unprompted. The addresses are fixed, and robots.txt allows them.
+- Every pixel comes from `templates/mark.svg`, rendered by
+  `scripts/render_icons.sh`. The outputs are committed and the build copies
+  them, so a build needs no image tool. Nothing was redrawn and no word was
+  added.
+- The owner looks at the three PNG files before this merges (her decision
+  of 2026-11-17).
+
+Tests: `pipeline/tests/test_icon_png.py` reads each page with an HTML
+parser and checks the three links and that each file exists at its size;
+that the icons carry the mark's own colors where the mark has them; the
+`.ico` file's three images; and that robots.txt lets an image crawler fetch
+them. Each has a negative control.
+
+### Addendum 2026-11-17: one share image, the mark and the name only
+
+No page had a share image, so a link sent in a message or posted in a
+group showed no picture. The owner approved one image for the whole site
+(her decision 4a of 2026-11-17), to her own look first.
+
+- `assets/og-image.png`, 1200 by 630: the mark above the site's name, set
+  as the header sets it (the signage face, bold, capitals, in the brand
+  indigo) on the page's paper. No tagline, no level, no lake and no status:
+  a preview is read without the page and its dates, so it says nothing
+  about any water.
+- Every page carries the Open Graph and Twitter image tags, with the
+  image's size, and the card becomes the large-image kind. The alt text is
+  "Lake Notice" and no more.
+- `scripts/render_share_image.sh` renders it from `templates/mark.svg` and
+  `SITE_NAME`. It stops if DIN Alternate Bold is missing, so the name is
+  never set in a fallback face. The output is committed and the build
+  copies it.
+
+Tests: `pipeline/tests/test_share_image.py` reads each page with an HTML
+parser and checks every tag's exact value; checks the image's size, its
+paper ground, the mark's colors where the mark sits, the name in indigo
+under it and nothing anywhere else; and checks that no pixel is a sign
+color or green. Each has a negative control.
+
 ## 0036 — The app takes the website's identity, with worded empty states, sharing, support and a rare review ask (2026-11-05)
 
 The website's identity (0035, docs/DESIGN.md) is a notice posted at the

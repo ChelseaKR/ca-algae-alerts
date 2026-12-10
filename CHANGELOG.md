@@ -41,6 +41,19 @@ Keep a Changelog, and versions follow Semantic Versioning.
 
 ### Added
 
+- Lake Notice has its own look (docs/DECISIONS.md 0035, docs/DESIGN.md): a
+  sign-board mark and favicon, paper and deep-lake indigo, a signage face for
+  headings, and depth contours in the header. On water pages the status box
+  is drawn as a posted notice, with the level's words on a Caution yellow,
+  Warning orange or Danger red band and one to three filled marks; records
+  that are not advisories get a neutral dashed box. Table rows show a level
+  swatch next to the words. No text, URL or title changed.
+- The sign-board mark also ships as PNG icon files (48, 96 and 192 px) and
+  as `/favicon.ico`, so search engines that do not read SVG icons can show
+  it beside a result (DECISIONS 0035, addendum 2026-11-17).
+- One share image for link previews: the mark and the name "Lake Notice",
+  and nothing about any water. Every page names it, with alt text that is
+  the site's name only (DECISIONS 0035, second addendum 2026-11-17).
 - Winter records on each indexed water page (DECISIONS 0028): the state's
   advisory records posted there in November through February, dated, by
   winter; a water with none gets the not-a-finding sentence with the
