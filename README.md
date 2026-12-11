@@ -1,5 +1,7 @@
 # Lake Notice
 
+[![On GitHub's Eye View](https://img.shields.io/badge/on-GitHub's_Eye_View-39d0ff)](https://johnnythetank.github.io/githubs-eye-view/#layers=ca-algae-advisories)
+
 Toxic-algae (harmful algal bloom) advisories for lakes and rivers, per
 waterbody, with full history: California from the State Water Resources
 Control Board's public-domain FHAB data (since 2016) and Missouri from the
