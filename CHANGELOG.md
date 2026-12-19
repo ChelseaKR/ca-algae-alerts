@@ -41,6 +41,15 @@ Keep a Changelog, and versions follow Semantic Versioning.
 
 ### Added
 
+- New York's bloom history, second stage (docs/DECISIONS.md 0021 addendum,
+  2026-12-19): `NY_INDEX_LIMIT` is `None`, so every New York water over the
+  thin-page threshold may be indexed, 284 in place of 50. No new page or
+  sentence: 234 pages already built with `noindex` enter the sitemap (544 to
+  778 URLs on the 2026-12-19 snapshot).
+- 35 tidal California water pages (Bay, Delta, Monterey Bay) link the
+  nearest Tide Hours station page, a plain link labeled as Chelsea's other
+  free site, from a reviewed list in `pipeline/data/tide_hours_stations.json`.
+  No tide time or height is copied (docs/DECISIONS.md 0042).
 - Lake Notice has its own look (docs/DECISIONS.md 0035, docs/DESIGN.md): a
   sign-board mark and favicon, paper and deep-lake indigo, a signage face for
   headings, and depth contours in the header. On water pages the status box
