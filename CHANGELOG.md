@@ -7,6 +7,16 @@ Keep a Changelog, and versions follow Semantic Versioning.
 
 ### Changed
 
+- Every water page says when it was last updated and from what (docs/DECISIONS.md
+  0048): "Last updated <date>, the date of the newest record on file for
+  <water>. Source: <agency>, data dated <date>." The same date goes into the
+  page's JSON-LD as `dateModified`, matching its sitemap lastmod. A water
+  whose records list no advisory adds "No current advisory listed as of
+  <state's file date>." A shared name whose county left no room for a date
+  in its title takes the dated title without the county when that title is
+  unique (Big Bear Lake, Salton Sea, Lake Tulloch and 14 others on the
+  2026-12-18 data). A tripwire test no longer depends on the day's data.
+
 - Oregon is link-only, at the Oregon Health Authority's request of
   2026-12-08 (docs/DECISIONS.md 0047). The about page has an Oregon section
   (`about/#oregon`) that says Lake Notice does not list Oregon's advisories,

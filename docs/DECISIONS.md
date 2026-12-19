@@ -2197,3 +2197,69 @@ mention Oregon. Negative controls: a re-registered reader, an Oregon water
 by state and by id, an Oregon source, an added row, an alert sign-up link,
 and four status or clearance sentences are each caught. `test_flagged_states.py` keeps its
 flag, review and byte-identity tests on Kansas.
+
+## 0048 — Every water page says when it was last updated, from what; "No current advisory listed as of <date>"; a shared name keeps its date in the title (2026-12-19)
+
+Measured on the live site on 2026-12-19 (snapshot of the state's data dated
+2026-12-18). A water page's first sentence already carries the state's file
+date (0016), and the sitemap carries each page's lastmod, the newest record
+the page shows. Two gaps were left:
+
+- **No page-level date a reader or a search engine could match.** The
+  lastmod was in the sitemap only. The page's JSON-LD had no
+  `dateModified`, and no visible line said when the page's records last
+  changed or whose data they are.
+- **Shared names lost their date in the title.** A name shared with another
+  water in the state carries its county (0009). When no dated form fits 60
+  characters with the county, the title fell back to the plain one, so the
+  page with Big Bear Lake's newer advisory read "Big Bear Lake, San
+  Bernardino algae advisories | Lake Notice" while the other Big Bear Lake
+  page carried a level and a date. The 2026-11-15 search read found the
+  query "big bear lake algae 2026" ranking those two pages at 4 and 11. On
+  the 2026-12-18 data this hit 27 pages with an advisory.
+
+What changes:
+
+- **A freshness line** under the first sentence of every water page:
+  "Last updated <date>, the date of the newest record on file for <water>.
+  Source: <agency>, data dated <state's file date>." The agency links to the
+  state's dataset. The date is the page's sitemap lastmod, and the page's
+  JSON-LD now carries it as `dateModified`. Without a dated record the
+  first sentence is left out and there is no `dateModified`; a record dated
+  after the run date counts as no date, as the sitemap already does. Never
+  the build date or the clock. New York pages get the same line and
+  `dateModified` from DEC's newest report, and never a status.
+- **"No current advisory listed as of <date>."** leads that line when the
+  state's records list no advisory at any spot: the state's latest record
+  recommends none, records an end, or holds only reports with no level.
+  The date is the state's file date. It is not said for an advisory, for a
+  level this site cannot read (it may be an advisory), without a file date,
+  or while the state's data is unavailable (0024). It never says "safe":
+  the not-a-finding sentence (0002) stays in the first paragraph. On the
+  2026-12-18 data that is 609 of 1,134 water pages (431 California, 178
+  Missouri).
+- **A shared name keeps its date.** When the county squeezes every dated
+  form out of a title, the page takes the dated title without the county
+  ("Big Bear Lake algae: Caution advisory, Nov 13, 2026"), but only when no
+  other page in the build would get the same title; if two would, both keep
+  the plain county title. A name that starts "Unnamed" keeps its county.
+  The first sentence still names the county. On the 2026-12-18 data this
+  dates 17 titles, 14 of them on indexed pages (Big Bear Lake, Salton Sea,
+  Lake Tulloch, both South Fork Eel River entries, three San Joaquin River
+  entries and others). Three San Francisco Bay, Central entries share a
+  level and a date, so they keep the plain title.
+
+The template freeze (2026-10-30 readiness note, named in 0020) runs to
+mid-January. This changes a line and 17 titles on an existing page family
+and adds no page or URL. **Owner to decide** whether it ships before the
+freeze ends.
+
+Tests: `pipeline/tests/test_freshness.py` checks every water page of the
+California and Missouri fixtures against the snapshot (written from the
+records, not from `site.py`): the visible date, `dateModified` and the
+sitemap lastmod agree; the source and the data date are named; "No current
+advisory listed" appears exactly where the records list none; nothing says
+"safe". Negative controls change a `dateModified`, add the sentence to an
+advisory page and replace it with "This lake is safe." on another, and each
+is caught. Title tests cover the Big Bear case, a collision that keeps both
+plain titles, and an "Unnamed" name.

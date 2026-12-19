@@ -1,5 +1,10 @@
 {% extends "base.html.jinja" %}
 {% from "_macros.html.jinja" import status_box, satellite_box, required_disclaimer %}
+{% macro freshness() %}
+{# DECISIONS 0048: when the page was last updated, from what, dated. The
+   date is the page's sitemap lastmod and its dateModified. #}
+<p class="updated">{% if no_current_advisory %}<strong>{{ no_current_advisory }}</strong> {% endif %}{% if updated %}{{ last_updated(water.name, updated) }} {% endif %}Source: <a href="{{ water_source.dataset_url }}">{{ water_source.agency }}</a>{% if file_date %}, data dated {{ file_date|date }}{% endif %}.</p>
+{% endmacro %}
 {% block content %}
 <h1>{{ water.name }}: toxic algae advisories</h1>
 {% if outage %}
@@ -12,8 +17,10 @@
   <p class="status-line"><strong>{{ unavailable_status(state_name, outage.since) }}</strong></p>
   <p class="muted">The records on this page are history, not a current status. Check the state's map and any signs posted at the water.</p>
 </div>
+{{ freshness() }}
 {% else %}
 <p class="lede">{{ summary }}{% for name, slug in county_links %} See all <a href="{{ root }}county/{{ slug }}/">{{ name }} County waters</a>.{% endfor %}</p>
+{{ freshness() }}
 
 <h2 id="status">What the state's records say</h2>
 {{ status_box(water.status, status_notes) }}

@@ -240,6 +240,7 @@ h2::before {
 }
 h3 { font-size: 1.1rem; margin-top: 1.5rem; }
 .lede { font-size: 1.15rem; max-width: 46rem; }
+.updated { max-width: 46rem; }
 .muted { color: var(--muted); }
 p, li { max-width: 46rem; }
 

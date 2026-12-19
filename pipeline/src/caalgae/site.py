@@ -20,7 +20,7 @@ import math
 import re
 import shutil
 from collections import Counter, defaultdict
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from importlib import resources
 from pathlib import Path
 from typing import Any
@@ -107,6 +107,29 @@ def fit(candidates: list[str], limit: int) -> str:
     return last[: limit - 1].rsplit(" ", 1)[0].rstrip(" ,:;|-") + "\u2026"
 
 
+def dated_water_title(
+    name: str, county: str | None, status: dict[str, Any] | None
+) -> str | None:
+    """The dated form of a water page title (DECISIONS 0018): the name, then
+    the headline's level and its last posted date. None when the status is
+    not an advisory or no dated form fits TITLE_MAX. "last posted" is dropped
+    before the word "algae" or the date is."""
+    if not status or not wording.title_status(status):
+        return None
+    where = f"{name}, {county} County" if county else name
+    short = f"{name}, {county}" if county else name
+    posted = wording.title_status(status)
+    dated = wording.title_status(status, short=True)
+    candidates = [
+        f"{where} toxic algae: {posted}",
+        f"{where} algae: {posted}",
+        f"{where} algae: {dated}",
+        f"{where}: {dated}",
+        f"{short}: {dated}",
+    ]
+    return next((c for c in candidates if len(c) <= TITLE_MAX), None)
+
+
 def water_title(
     name: str, county: str | None, status: dict[str, Any] | None = None
 ) -> str:
@@ -115,12 +138,13 @@ def water_title(
     "Bear Creek" pages never share a title.
 
     A water with an advisory leads with its name, then the headline's level
-    and its last posted date (``wording.title_status``), because that is what
-    a search for "<water> algae" asks (DECISIONS 0018). "last posted" is
-    dropped before the word "algae" or the date is. Any other status gets
+    and its last posted date (``dated_water_title``), because that is what
+    a search for "<water> algae" asks (DECISIONS 0018). Any other status gets
     no status in the title: "recommends no advisory" needs its not-a-finding
     sentence next to it (0002), and a title has no room for one. A name too
-    long for the status falls back to the plain title, never a cut date."""
+    long for the status falls back to the plain title, never a cut date.
+    SiteBuilder may drop the county from a shared name's title when only that
+    keeps the date and the title stays unique (0048)."""
     where = f"{name}, {county} County" if county else name
     short = f"{name}, {county}" if county else name
     tail = f" | {SITE_NAME}"
@@ -131,20 +155,40 @@ def water_title(
         f"{short}{tail}",
         f"{name}{tail}",
     ]
-    if status and wording.title_status(status):
-        posted = wording.title_status(status)
-        dated = wording.title_status(status, short=True)
-        candidates = [
-            f"{where} toxic algae: {posted}",
-            f"{where} algae: {posted}",
-            f"{where} algae: {dated}",
-            f"{where}: {dated}",
-            f"{short}: {dated}",
-        ]
-        for candidate in candidates:
-            if len(candidate) <= TITLE_MAX:
-                return candidate
-    return fit(plain, TITLE_MAX)
+    return dated_water_title(name, county, status) or fit(plain, TITLE_MAX)
+
+
+def unique_water_titles(
+    waters: list[dict[str, Any]], shared: Callable[[dict[str, Any]], bool]
+) -> dict[str, str]:
+    """Every water page's title, by water id (DECISIONS 0048).
+
+    A shared name carries its county (0009). When that makes every dated form
+    too long, the page lost its level and date ("Big Bear Lake, San
+    Bernardino algae advisories"), so a search for "<water> algae" saw no
+    answer. Such a page now takes the dated title without the county, but
+    only when no other page in the build would have the same title; if two
+    would, both keep the plain county title. The page's first sentence still
+    names the county. A name that starts "Unnamed" says nothing without its
+    county, so it keeps it."""
+    titles: dict[str, str] = {}
+    dropped: dict[str, str] = {}
+    for water in waters:
+        county = SiteBuilder._county_label(water) if shared(water) else None
+        titles[water["id"]] = water_title(water["name"], county, water["status"])
+        if (
+            county
+            and not water["name"].casefold().startswith("unnamed")
+            and dated_water_title(water["name"], county, water["status"]) is None
+        ):
+            alt = dated_water_title(water["name"], None, water["status"])
+            if alt:
+                dropped[water["id"]] = alt
+    counts = Counter({**titles, **dropped}.values())
+    for wid, alt in dropped.items():
+        if counts[alt] == 1:
+            titles[wid] = alt
+    return titles
 
 
 def unavailable_title(name: str, state_name: str, since: str) -> str:
@@ -664,6 +708,7 @@ def _env() -> jinja2.Environment:
     env.filters["date"] = wording.date_label
     env.globals.update(
         headline=wording.headline,
+        last_updated=wording.last_updated,
         caveat=wording.caveat,
         level_name=wording.level_name,
         newer_posting=wording.newer_posting,
@@ -1047,6 +1092,14 @@ def also_listed(
     }
 
 
+def date_modified(day: dt.date | None) -> dict[str, str]:
+    """A page's schema.org ``dateModified``: the same date as its sitemap
+    lastmod and its visible "Last updated" line, the newest record the page
+    shows (DECISIONS 0048). Empty when the page has no dated record, never
+    the build date."""
+    return {"dateModified": day.isoformat()} if day else {}
+
+
 def newest(days: Iterable[dt.date | None]) -> dt.date | None:
     present = [d for d in days if d is not None]
     return max(present) if present else None
@@ -1117,6 +1170,7 @@ class SiteBuilder:
         self._name_counts = Counter(
             (w["state"], w["source_name"].casefold()) for w in self.waters
         )
+        self._titles = unique_water_titles(self.waters, self._name_is_shared)
         self._same_name_nearby = same_name_nearby(self.waters)
         self._trout_truck = load_trout_truck_links(w["id"] for w in self.waters)
         self._also_listed = also_listed(self.waters, self._same_name_nearby)
@@ -1338,11 +1392,7 @@ class SiteBuilder:
             )
             indexable = indexable and self._indexable_unavailable(water["state"])
         else:
-            title = water_title(
-                water["name"],
-                self._county_label(water) if self._name_is_shared(water) else None,
-                water["status"],
-            )
+            title = self._titles[water["id"]]
             description = water_description(
                 water["name"],
                 None if county == "County not recorded" else county,
@@ -1372,6 +1422,11 @@ class SiteBuilder:
             noindex=not indexable,
             robots="noindex,follow",
             lastmod=self.water_dates.get(water["id"]),
+            updated=self.water_dates.get(water["id"]),
+            no_current_advisory=None
+            if outage
+            else wording.no_current_advisory(water["status"], file_date),
+            file_date=file_date,
             water=water,
             water_source=water_source,
             satellite_source=satellite_source,
@@ -1436,6 +1491,7 @@ class SiteBuilder:
                         "url": self.base_url + rel,
                         "about": about,
                         "isBasedOn": water_source["dataset_url"],
+                        **date_modified(self.water_dates.get(water["id"])),
                     },
                 ],
             },
@@ -1757,6 +1813,9 @@ class SiteBuilder:
             noindex=water.id not in self.ny_indexed,
             robots="noindex,follow",
             lastmod=water.newest_report,
+            updated=water.newest_report
+            if water.newest_report <= self.run_date
+            else None,
             water=water,
             years_label=years,
             span_label=span,
@@ -1780,6 +1839,11 @@ class SiteBuilder:
                             },
                         },
                         "isBasedOn": newyork.DATASET_PAGE_URL,
+                        **date_modified(
+                            water.newest_report
+                            if water.newest_report <= self.run_date
+                            else None
+                        ),
                     },
                 ],
             },

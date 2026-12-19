@@ -248,6 +248,35 @@ def headline(status: dict[str, Any]) -> str:
 NOT_A_FINDING = "That is not a finding that the water is safe now."
 
 
+# A water page's freshness line, under its first sentence (DECISIONS 0048).
+# "No current advisory listed" is said only where the state's own records
+# list no advisory at any spot: a status that is not an advisory and is not a
+# level this site cannot read. It is dated by the state's data, never the
+# build, and it is never "safe" (0002): the not-a-finding sentence stays in
+# the first paragraph.
+NO_CURRENT_ADVISORY = "No current advisory listed as of {date}."
+LAST_UPDATED = "Last updated {date}, the date of the newest record on file for {name}."
+
+
+def no_current_advisory(status: dict[str, Any], file_date: str | None) -> str | None:
+    """ "No current advisory listed as of <date>." for a water whose records
+    list no advisory, dated by the state's data. None for an advisory, for a
+    level this site cannot read (it may be an advisory), and without a file
+    date: a missing date is left out, never filled in."""
+    if not file_date or status["kind"] == "advisory":
+        return None
+    if status["kind"] == "undetermined" and status.get("level"):
+        return None
+    return NO_CURRENT_ADVISORY.format(date=date_label(file_date))
+
+
+def last_updated(name: str, day: dt.date | str) -> str:
+    """ "Last updated <date>, the date of the newest record on file for
+    <name>." The same date as the page's sitemap lastmod and its
+    ``dateModified``."""
+    return LAST_UPDATED.format(date=date_label(day), name=name)
+
+
 def title_status(status: dict[str, Any], short: bool = False) -> str | None:
     """The headline's level and last posted date for a page title, such as
     "Danger advisory, last posted Nov 3, 2026": the headline's first
