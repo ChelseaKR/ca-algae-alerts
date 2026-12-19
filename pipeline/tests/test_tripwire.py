@@ -256,10 +256,15 @@ def test_new_advisories_are_refused_one_past_the_count_limit(
     limit = tripwire.measure(real, real, source=CA, run_date=run_date).count_limit
     records = _active(real, CA)
     # One existing record from each of enough waters with no advisory, to
-    # copy as a new Danger posted on the file's date.
+    # copy as a new Danger posted on the file's date. A water with its own
+    # record on that date is skipped: a "None" there on the same day would
+    # keep it out of an advisory (as the 2026-12-18 file did at West Canal
+    # and Victoria Canal), so the count would depend on the day's data.
+    posted = run_date - dt.timedelta(days=1)
+    same_day = {r.water_key for r in records if r.date >= posted}
     seeds: dict[str, normalize.Record] = {}
     for r in records:
-        if r.water_key not in under_keys:
+        if r.water_key not in under_keys and r.water_key not in same_day:
             seeds.setdefault(r.water_key, r)
     assert len(seeds) > limit + 1
 
@@ -271,7 +276,7 @@ def test_new_advisories_are_refused_one_past_the_count_limit(
                 level="Danger",
                 tier="danger",
                 explicit_no_advisory=False,
-                date=run_date - dt.timedelta(days=1),
+                date=posted,
                 end_date=None,
                 stamp=None,
             )
