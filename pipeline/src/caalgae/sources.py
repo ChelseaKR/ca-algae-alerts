@@ -255,7 +255,43 @@ IA_DNR_BEACHES = Source(
     enabled=False,
 )
 
-FLAGGED_SOURCES: dict[str, Source] = {s.id: s for s in (KS_KDHE_HAB, IA_DNR_BEACHES)}
+# North Dakota (docs/NORTH-DAKOTA-READER.md): the same switched-off pattern,
+# but the license is not unknown. The StoryMap item carries "CC BY-SA", an
+# open license with credit and share-alike, read 2026-12-19. It stays off
+# until the owner decides how share-alike applies to what Lake Notice
+# publishes (the open question first raised 2026-10-12).
+ND_DEQ_HAB = Source(
+    id="nd-deq-hab",
+    state="ND",
+    agency="North Dakota Department of Environmental Quality",
+    program="Harmful Algal Blooms (HABs), Water Quality Division",
+    dataset_url=(
+        "https://www.arcgis.com/sharing/rest/content/items/"
+        "c875847d52864881a96cc591421cd1bc"
+    ),
+    official_map_url=(
+        "https://storymaps.arcgis.com/stories/c875847d52864881a96cc591421cd1bc"
+    ),
+    license="CC BY-SA (the StoryMap item's own license field)",
+    rights=(
+        "Not used until the owner decides how share-alike applies. Use requires "
+        "credit to the NDDEQ and a product under identical terms"
+    ),
+    license_read_on="2026-12-19",
+    attribution="",
+    contact="North Dakota Department of Environmental Quality, DEQ-HAB@nd.gov",
+    lift_semantics="none_recorded",
+    lift_explanation=(
+        "The department records no lift for a water. A water leaving the "
+        'lists, and the season\'s "Monitoring Concluded" note, are never read '
+        "as an end."
+    ),
+    enabled=False,
+)
+
+FLAGGED_SOURCES: dict[str, Source] = {
+    s.id: s for s in (KS_KDHE_HAB, IA_DNR_BEACHES, ND_DEQ_HAB)
+}
 
 SOURCES: dict[str, Source] = {s.id: s for s in (CA_SWRCB_FHAB, MO_DNR_HAB, EPA_CYAN)}
 

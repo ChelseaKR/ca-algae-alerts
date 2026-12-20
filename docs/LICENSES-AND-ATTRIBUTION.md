@@ -86,6 +86,20 @@ A reader is built behind a flag that is off. **Unknown = not used.**
 robots.txt, read 2026-11-06: `https://programs.iowadnr.gov/robots.txt` 404
 (no rules under 0011).
 
+## Pending, not used: North Dakota (added 2026-12-19; docs/NORTH-DAKOTA-READER.md)
+
+A reader is built behind a flag that is off. The license is open, but its
+share-alike term is the owner's decision, so the data is not used.
+
+| Source | What the reader would take | Terms found (verbatim, where, date read) | Commercial reuse | Status |
+|---|---|---|---|---|
+| North Dakota Department of Environmental Quality, "Harmful Algal Blooms (HABs)" StoryMap (item `c875847d52864881a96cc591421cd1bc`: `https://www.arcgis.com/sharing/rest/content/items/c875847d52864881a96cc591421cd1bc` and its `/data`), shown at <https://storymaps.arcgis.com/stories/c875847d52864881a96cc591421cd1bc> | Each visible list entry's water and county, and each dated line's date, its "WATCH / ADVISORY / WARNING in effect" word and its text | The item's `licenseInfo`, read 2026-12-19: "CC BY-SA. Creative commons ShareAlike. You can remix, share and build upon this work for new purposes, as long as you credit the NDDEQ and create a product under identical terms." The same field disclaims errors and liability. Access information: "North Dakota Department of Environmental Quality, Water Quality Division". | Allowed by CC BY-SA, with credit and share-alike | Held for the owner's share-alike decision. Not used |
+
+robots.txt, read 2026-12-19: `https://www.arcgis.com/robots.txt` is 200 with
+`User-agent: *` and no disallow (only a sitemap line), so both reads are
+allowed. The department's own host, deq.nd.gov, is not read: its
+`/robots.txt` answers a web page, not a robots file.
+
 ## Attribution shown
 
 Every site page footer and the app's About screen carry:
