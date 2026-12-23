@@ -1,0 +1,34 @@
+{% extends "base.html.jinja" %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+{% if outage_banner %}
+<div class="notice-unavailable" role="note">
+  <p><strong>{{ outage_banner }}</strong></p>
+</div>
+{% endif %}
+<p class="lede">
+  How many advisory postings (Caution, Warning, Danger and the state's other
+  advisory levels) California's records list in each year, and at how many waters, as of the state's file dated
+  {{ file_date|date }}. Each year with {{ min_postings }} or more postings has its own page,
+  with every water and every month.
+</p>
+<p class="muted">{{ hub_caveat }}</p>
+<div class="table-scroll" role="region" aria-labelledby="years-table-caption" tabindex="0">
+<table>
+  <caption id="years-table-caption" class="visually-hidden">California advisory postings, waters and counties by year, newest year first</caption>
+  <thead><tr><th scope="col">Year</th><th scope="col">Postings</th><th scope="col">Waters</th><th scope="col">Counties</th></tr></thead>
+  <tbody>
+  {% for s in summaries %}
+    <tr>
+      <th scope="row">{% if s.has_page %}<a href="{{ root }}{{ year_path(s.year) }}">{{ s.year }}</a>{% else %}{{ s.year }}{% endif %}{% if s.partial and live %} (so far){% endif %}</th>
+      <td>{{ "{:,}".format(s.postings) }}</td>
+      <td>{{ "{:,}".format(s.water_count) }}</td>
+      <td>{{ "{:,}".format(s.counties) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">A year with fewer than {{ min_postings }} postings in the state's file has no page of its own. Its postings are on each water's page.</p>
+<p><a href="{{ source.dataset_url }}">The state's data on data.ca.gov</a> · <a href="{{ root }}advisories/">Every water with an advisory on file</a></p>
+{% endblock %}

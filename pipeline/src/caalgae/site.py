@@ -38,6 +38,7 @@ from caalgae import (
     oregon,
     where_to_check,
     wording,
+    years,
 )
 from caalgae.normalize import CA_COUNTIES, TIER_RANK
 from caalgae.snapshot import UNAVAILABLE_INDEX_DAYS, slugify
@@ -1262,6 +1263,7 @@ class SiteBuilder:
             ),
             lastmod=self.site_date,
             waters=waters,
+            years_link=years.hub_link(self, years.ENABLED),
             breadcrumb=crumbs,
             structured_data={
                 "@context": "https://schema.org",
@@ -1851,6 +1853,8 @@ class SiteBuilder:
         self.static_pages()
         self.where_to_check_page()
         self.ny_pages()
+        # /advisories/years/ and /advisories/<year>/, off on main (0050).
+        years.build(self, enabled=years.ENABLED)
         # /levels/ and /es/niveles/, both off on main (DECISIONS 0025).
         levels.build(self, levels=i18n.LEVELS_ENABLED, es=i18n.ES_ENABLED)
         self.extras()
