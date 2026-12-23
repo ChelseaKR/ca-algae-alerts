@@ -1,4 +1,5 @@
-"""States whose readers are built but switched off (DECISIONS 0037, 0038).
+"""States whose readers are built but switched off (DECISIONS 0037, 0038;
+North Dakota in docs/NORTH-DAKOTA-READER.md).
 
 Each state has its own flag, an environment variable read like Trout
 Truck's: exactly ``1`` is on; unset, empty and ``0`` are off; anything else
@@ -28,10 +29,17 @@ from pathlib import Path
 
 import httpx
 
-from caalgae import fetch, iowa, kansas
+from caalgae import fetch, iowa, kansas, northdakota
 from caalgae.history import record_to_json
 from caalgae.normalize import Normalized
-from caalgae.sources import IA_DNR_BEACHES, KS_KDHE_HAB, Source
+from caalgae.sources import IA_DNR_BEACHES, KS_KDHE_HAB, ND_DEQ_HAB, Source
+
+# Why a review file is not published. A reader may say more precisely why its
+# state is held (North Dakota's license is open; share-alike is the question).
+DEFAULT_HOLD = (
+    "Review only. This state's agency has not agreed to reuse; nothing "
+    "here is published (DECISIONS 0037)."
+)
 
 
 class FlagError(ValueError):
@@ -45,6 +53,7 @@ class Reader:
     source: Source
     fetch_pages: Callable[[httpx.Client], list[bytes]]
     normalize: Callable[[list[bytes], dt.date], Normalized]
+    hold: str = DEFAULT_HOLD
 
 
 READERS: dict[str, Reader] = {
@@ -54,6 +63,15 @@ READERS: dict[str, Reader] = {
     # DECISIONS 0038.
     "IA": Reader(
         "IA", "LN_ENABLE_IOWA", IA_DNR_BEACHES, iowa.fetch_pages, iowa.normalize
+    ),
+    # docs/NORTH-DAKOTA-READER.md: openly licensed, held for share-alike.
+    "ND": Reader(
+        "ND",
+        "LN_ENABLE_NORTH_DAKOTA",
+        ND_DEQ_HAB,
+        northdakota.fetch_pages,
+        northdakota.normalize,
+        hold=northdakota.HOLD,
     ),
 }
 
@@ -90,10 +108,7 @@ def review_document(
     reader: Reader, normalized: Normalized, run_date: dt.date
 ) -> dict[str, object]:
     return {
-        "not_published": (
-            "Review only. This state's agency has not agreed to reuse; nothing "
-            "here is published (DECISIONS 0037)."
-        ),
+        "not_published": reader.hold,
         "state": reader.state,
         "flag": reader.flag,
         "source": reader.source.as_json(),
