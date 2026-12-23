@@ -298,12 +298,12 @@ def test_the_staged_limit_takes_the_deepest_histories_first() -> None:
     assert newyork.indexed_ids(waters, 0) == set()
 
 
-# -- the rollout switch: on, at the first stage (DECISIONS 0021) --------------------
+# -- the rollout switch: on, at the second stage (DECISIONS 0021 addendum) ----------
 
 
-def test_the_section_is_on_at_the_first_stage() -> None:
+def test_the_section_is_on_at_the_second_stage() -> None:
     assert site.NY_HISTORY_ENABLED is True
-    assert site.NY_INDEX_LIMIT == 50
+    assert site.NY_INDEX_LIMIT is None
 
 
 def new_york_traces(out: Path) -> list[str]:
@@ -443,9 +443,11 @@ def pinned_site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def test_config_on_reads_the_pinned_cache(pinned_site: Path) -> None:
     assert len(ny_pages(pinned_site)) == 478  # the state page and 477 waters
     ny_urls = [u for u in sitemap_urls(pinned_site) if "/state/ny/" in u]
-    assert len(ny_urls) == 51  # the state page and the first 50 waters
+    # Second stage (0021 addendum): the state page and every water over the
+    # thin-page threshold, 284 of 477; the other 193 stay noindex.
+    assert len(ny_urls) == 285
     waters = [p.parent.name for p in ny_pages(pinned_site) if p.parent.name != "ny"]
-    assert sum(is_indexed(pinned_site, slug) for slug in waters) == 50
+    assert sum(is_indexed(pinned_site, slug) for slug in waters) == 284
 
 
 # -- indexing: only waters over the threshold, never one below it -----------------------
