@@ -840,6 +840,42 @@ off`, because they check pages against the snapshot alone.
 York page, link, sitemap URL and credit line (tested). If DEC or the State
 sends a notice under the revocation clause, do that first.
 
+### Addendum 2026-12-19: the second stage, prepared and held until the template freeze ends
+
+- **The owner's choice.** On 2026-12-19 (`_agent-tools/growth/lake-notice-earning-options-2026-12-19.md`,
+  decision 1(a), outside this repo) Chelsea chose to turn on the second
+  stage when the template freeze (0020) ends in mid-January 2027, not
+  inside it. This branch is prepared now and stays unmerged until she says
+  to merge; merging it is the turn-on.
+- **Why now is the right data.** 0020 asked for about three weeks of Search
+  Console data on the first 50. In the 28 days to 2026-12-17 those 50 pages
+  drew 9 clicks from 146 impressions (all countries), a 6.2% click rate,
+  the best on the site, with no advisory season and no live status.
+- **What changes.** `site.NY_INDEX_LIMIT` goes from 50 to `None`. No
+  template, title, description or sentence changes: the 234 added pages are
+  already built today with `noindex,follow`, and they lose the `noindex`
+  and enter the sitemap. The thin-page rule is unchanged, so the 193 waters
+  under it stay `noindex`.
+- **Measured, 2026-12-19.** A local build from the live snapshot
+  (`/snapshot/v1.json`, run date 2026-12-19) and the pinned New York cache:
+  1,681 HTML pages both ways. The sitemap goes from 544 URLs (the live
+  count) to 778: New York's from 51 to 285 (the state page and 284 waters).
+  No URL leaves the sitemap and no existing lastmod changes, so the turn-on
+  deploy's IndexNow announcement (0015) is the 234 new URLs. 0021 said 780
+  at this stage; the base it was measured on (495) has since moved.
+- **Before merging.** Re-read the OPEN-NY terms and `95my-wijm`'s metadata
+  the way 0021 did on 2026-11-04 (`data.ny.gov/robots.txt` was read on
+  2026-12-19 and still covers neither `/api/views/` nor `/resource/`; the
+  terms were not re-read). If DEC has posted the 2026 season by then, the
+  refresh plan in 0020 comes first. After the deploy, watch California's
+  impressions in Search Console for three weeks: many new pages at once is
+  the risk Trout Truck met.
+- **Tests.** `test_the_section_is_on_at_the_second_stage` holds the switch;
+  `test_config_on_reads_the_pinned_cache` expects 285 New York sitemap URLs
+  and 284 indexed waters from the pinned cache.
+- **To undo:** set `NY_INDEX_LIMIT = 50` (first stage again) or
+  `NY_HISTORY_ENABLED = False` (no New York at all).
+
 ## 0022 — The same landmark within 25 m is the same spot (owner, 2026-11-05)
 
 This supersedes 0017's "nothing is matched by name or by distance" for
@@ -1895,6 +1931,48 @@ Negative controls: a wrong count written into Missouri's title and "0 of 2
 waters" written into California's are both reported; with "CA" added to
 the constant, California's page counts too.
 `pipeline/tests/test_missouri_indexing.py` checks the three named pages.
+
+## 0042 — Tidal water pages link the nearest Tide Hours station (prepared 2026-11-13; held to mid-January 2027)
+
+Chelsea chose this on 2026-11-05 (cross-site links plan, decision B, option
+4b) in place of tide links on coastal county pages: a kayaker or boater on a
+Bay or Delta water also needs the tide, and Tide Hours is her other free
+site. It was prepared on 2026-11-13 on a branch that never merged. On
+2026-12-19 (`_agent-tools/growth/lake-notice-earning-options-2026-12-19.md`,
+decision 6(a)) she chose to ship it with New York's second stage (0021
+addendum) when the template freeze ends in mid-January 2027, as a courtesy
+link, not for money. Both ship on one branch, held unmerged until she says.
+
+- **Which waters.** California waters whose center is within 2 km (1.2
+  miles) of a Tide Hours California station's NOAA coordinates: 47. Twelve
+  were dropped by hand as not tidal or not open water (city and park ponds,
+  a golf course, Foster City's Central Lake, managed marsh ponds, a
+  tide-gated lagoon, an outfall); they are listed in the file under
+  `excluded_not_tidal`. That leaves 35 waters and 26 stations. (The 11-05
+  plan's "36 waters, 27 stations" was the first pass, before review.) The
+  list is reviewed, not computed at build time: a new water does not get a
+  link until someone adds its row.
+- **Re-checked 2026-12-19.** Against the live snapshot of 2026-12-19 and
+  Tide Hours' `stations.json` on its `main`: still 47 candidates, no new
+  one, no listed water gone, the same nearest station and distance for all
+  35, and every station id still on Tide Hours. All 26 station pages
+  answered 200 with no `noindex` (tidehours.com's robots.txt allows all).
+- **What the page says.** **DRAFT, for the owner's approval of the exact
+  words:** one sentence after the status and before the after-contact
+  advice: "Tide times for the nearest NOAA tide station, <station> (<miles>
+  mi away), are on Tide Hours, another free site by Chelsea Kelly-Reif, who
+  makes Lake Notice:" and a link, "<station> tide times on Tide Hours", to
+  the station page. The label is the one approved for the Trout Truck link
+  (0026). No tide time, height or status is copied, so nothing here goes
+  stale; a water with no reviewed row shows no sentence at all.
+- **Plain link.** No tag, no tracking parameter, no `rel="sponsored"`;
+  nothing is paid. GA4's enhanced measurement already counts outbound clicks.
+- **Measured, 2026-12-19.** A local build from the live snapshot: 35 water
+  pages carry the sentence; no page, sitemap URL or lastmod is added or
+  changed by it.
+- **Guards.** `tests/test_tide_hours_links.py`: a malformed row or a water
+  listed twice fails the build; a row whose water is gone is dropped; the
+  committed file must hold 35 rows and none of the excluded ids.
 
 ## 0043 — A Ko-fi tip link in the footer, and nowhere else (owner, 2026-11-16; wording approved 2026-11-17)
 
