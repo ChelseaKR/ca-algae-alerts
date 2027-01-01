@@ -1900,7 +1900,8 @@ the constant, California's page counts too.
 
 The owner decided on 2026-11-16 (`_agent-tools/growth/app-money-ideas-2026-11-16.md`,
 decision 2(a), outside this repo) to put a footer-only link to her personal
-Ko-fi page, the same page as Trout Truck's, judged on 2027-05-31. **She approved
+Ko-fi page, the same page as Trout Truck's, judged on 2027-05-31 (moved to
+2027-10-31 by 0049). **She approved
 the footer wording as drafted on 2026-11-17, sent the page's address,
 `https://ko-fi.com/chelseakr`, the same day, and chose to ship the line
 then** and not after 2026-11-27, the date the money plan gave. That choice
@@ -1934,7 +1935,8 @@ freeze 0020 names stands as it was.
   view, and opens the site's pages ("This lake on the website", "Privacy
   policy") in the system browser, outside the app. Nothing here reaches the
   snapshot; a test fails if "ko-fi" is in it or anywhere under `ios/`.
-- **Judged 2027-05-31.** Under $20 in tips by then, the line comes out.
+- **Judged 2027-10-31** (was 2027-05-31; moved by 0049 on 2026-12-19).
+  Under $20 in tips by then, the line comes out.
 - **Guards.** `tests/test_site_tip.py`: the exact line once, inside
   `<footer>`, on every built page with a footer; no Ko-fi script, image,
   frame, text or tracking hook anywhere else; nothing in a data file or the
@@ -1957,9 +1959,9 @@ freeze 0020 names stands as it was.
   `<a href>` in `base.html.jinja` and `_base_i18n.html.jinja`, and `site.py`
   no longer has `TIP_LINK_TARGET` or `TIP_LINK_REL`.
 - **What did not.** No script, image or tracking hook was added; the
-  constant, the footer-only rule and the 2027-05-31 judgment are as written
-  above. Lake Notice has no calendar feed, so there is no plain-text tip
-  line to check.
+  constant, the footer-only rule and the judgment date (2027-05-31 then,
+  2027-10-31 since 0049) are as written above. Lake Notice has no calendar
+  feed, so there is no plain-text tip line to check.
 - **Guards.** `tests/test_site_tip.py`: the Ko-fi link on every built page
   carries `href` and nothing else, with a control that a new-tab link is
   caught.
@@ -2197,3 +2199,35 @@ mention Oregon. Negative controls: a re-registered reader, an Oregon water
 by state and by id, an Oregon source, an added row, an alert sign-up link,
 and four status or clearance sentences are each caught. `test_flagged_states.py` keeps its
 flag, review and byte-identity tests on Kansas.
+
+## 0049 — Money settings for 2027: Ko-fi judged after the season, no ads, no paid alert (owner, 2026-12-19)
+
+Chelsea decided these on 2026-12-19, from the earning-options plan
+(`_agent-tools/growth/lake-notice-earning-options-2026-12-19.md`, outside
+this repo, decisions 2 to 5 and 7). At that date the site had 57 US
+clicks in 28 days and no money surface had drawn a measured click. The
+site's job in 2027 is to grow, not to sell.
+
+- **Ko-fi is judged on 2027-10-31, not 2027-05-31.** About 79% of
+  California's advisory records from 2021 to 2025 were posted from May to
+  October, so a judgment on 05-31 would measure winter traffic alone. The
+  rule is otherwise unchanged (0043): under $20 in tips by then, the line
+  comes out. Only Lake Notice's date moves; Trout Truck's is its own.
+- **No display ads in 2027.** Revisit only if the site reaches 5,000 US
+  sessions in a 30-day window (the smallest managed network's floor, about
+  50 times December 2026's level). Ads cannot be chosen line by line, so on
+  an advisory page they would place filters, test kits and pet remedies
+  next to a health notice, the same placement 0029 avoids; they would also
+  reverse 0014's GA4 setting and need new privacy text.
+- **No paid alert**, by email or text. The 2026-11-19 ruling
+  stands: a paid alert invites reliance on a health notice, most advisories
+  never record an end, and 0044 holds some files back on purpose.
+- **Dog-gear links stay on `/dogs/` only.** 0029 is unchanged; no gear line
+  is added to water pages.
+- **Kansas stays out without a written yes.** KDHE has not replied in
+  writing to the 2026-11-02 request. The reader stays off
+  (`LN_ENABLE_KANSAS`, 0037), and nothing from Kansas is built or published
+  until a written permission is recorded here.
+
+No code or page changes with this entry except the Ko-fi date in 0043 and in
+the comment above `site.KOFI_URL`.

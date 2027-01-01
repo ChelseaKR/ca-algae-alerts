@@ -590,8 +590,8 @@ AFFILIATE_LINK_REL = "sponsored nofollow noopener"
 # target, so no rel): no Ko-fi script, image or widget, nothing loaded until
 # it is pressed, and no click tracking. The address is Chelsea's Ko-fi page, sent
 # 2026-11-17, and it lives here and nowhere else. Empty,
-# the footer line is gone from every page. Judged on 2027-05-31: under $20 in
-# tips by then, it comes out. Never tie the ask to an advisory, a lake, a dog
+# the footer line is gone from every page. Judged on 2027-10-31 (0049; was
+# 2027-05-31): under $20 in tips by then, it comes out. Never tie the ask to an advisory, a lake, a dog
 # or anyone's safety (tests/test_site_tip.py holds the words).
 KOFI_URL = "https://ko-fi.com/chelseakr"
 TIP_LEAD = wording.TIP_LEAD.format(site_name=SITE_NAME)
