@@ -2197,3 +2197,55 @@ mention Oregon. Negative controls: a re-registered reader, an Oregon water
 by state and by id, an Oregon source, an added row, an alert sign-up link,
 and four status or clearance sentences are each caught. `test_flagged_states.py` keeps its
 flag, review and byte-identity tests on Kansas.
+
+## 0050 — California advisory postings by year, behind a switch that is off (2026-12-19)
+
+**Built, not on.** `years.ENABLED = False`, so a build today is byte for
+byte the same as before this change (checked on the 2026-12-19 data) and
+publishes nothing new. Turning it on is the owner's call and falls under
+the template freeze until mid-January; the wording below is a draft.
+
+**Why.** Searches that name a year already reach the site ("lake tahoe
+algae bloom 2026", "big bear lake algae 2026"), and the 2026-11-12 search
+notes put a year and "this season" view in the spring list, before May.
+The state's file holds every posting since 2016 under a public-domain
+license, so a page per year is history the site already has: it needs no
+new source, fetch, terms or robots.txt read.
+
+**What it writes when on.** `/advisories/years/` counts, for every year in
+the state's file, the advisory postings (Caution, Warning, Danger and the
+state's other advisory levels), the waters and the counties. Each year
+with `MIN_POSTINGS` (100) or more postings gets `/advisories/<year>/`: a
+dated first line with the counts by level, a table by month and a table by
+water (postings, highest level with the date it was last posted at that
+level, first and last posting), linked to each water's page. /advisories/
+gets one line linking the hub, only while the hub is written. Each page is
+in the sitemap, with the newest posting in its year as its lastmod.
+
+**Rules.**
+
+- Every count is the state's own records, dated by the state's file date.
+  The year the file is in says "so far" and lists only the months the file
+  has reached. A date after the file date is not counted.
+- A count of postings is not a count of blooms, and a water missing from a
+  year is not a finding that it had no bloom. Every year page says both;
+  the hub says the years before 2020 hold far fewer records, so the counts
+  do not show blooms growing or shrinking.
+- A month with no posting says "None on file", which is the file's own
+  count, never a 0 or a blank. No page says a water is safe (the same copy
+  guard as every other page).
+- Records withdrawn from the state's file are not counted (as 0028). "None"
+  and unclassified records are not postings.
+- California only. Missouri's file holds 51 postings in all since 2023 on
+  2026-12-19, too few to say anything by year.
+- On the 2026-12-19 data: 2020 to 2026 get pages (198 to 1,915 postings a
+  year); 2016 to 2019 (23 to 31) are counted on the hub without a page.
+- While California's data is unavailable (0024) the hub and each year page
+  carry the outage banner, and the current year is not called "so far".
+- No California file on record, or no year over the threshold: nothing is
+  written and /advisories/ gets no link.
+
+**To turn on:** set `years.ENABLED = True` after the owner approves the
+wording, and watch the new URLs in Search Console for three weeks.
+**To undo:** set it back to False; the pages, the sitemap entries and the
+/advisories/ line go in one change.

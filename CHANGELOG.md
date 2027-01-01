@@ -5,6 +5,14 @@ Keep a Changelog, and versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- California advisory postings by year, built behind `years.ENABLED`, which
+  is off (docs/DECISIONS.md 0050). When on: `/advisories/years/` counts
+  each year's postings, waters and counties, and each year with 100 or more
+  postings gets `/advisories/<year>/` with tables by month and by water.
+  Off, the build is unchanged.
+
 ### Changed
 
 - Oregon is link-only, at the Oregon Health Authority's request of

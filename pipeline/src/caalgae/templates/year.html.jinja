@@ -1,0 +1,56 @@
+{% extends "base.html.jinja" %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+{% if outage_banner %}
+<div class="notice-unavailable" role="note">
+  <p><strong>{{ outage_banner }}</strong></p>
+</div>
+{% endif %}
+<p class="lede">{{ first_line }}</p>
+<p class="muted">{{ year_caveat }}</p>
+
+<h2 id="months">By month</h2>
+<div class="table-scroll" role="region" aria-labelledby="months-table-caption" tabindex="0">
+<table>
+  <caption id="months-table-caption" class="visually-hidden">Advisory postings and waters in each month of {{ summary.year }}</caption>
+  <thead><tr><th scope="col">Month</th><th scope="col">Postings</th><th scope="col">Waters</th></tr></thead>
+  <tbody>
+  {% for month, posts, waters in summary.months %}
+    <tr>
+      <th scope="row">{{ month_name[month] }}</th>
+      {% if posts %}<td>{{ "{:,}".format(posts) }}</td><td>{{ "{:,}".format(waters) }}</td>{% else %}<td colspan="2">None on file</td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2 id="waters">By water</h2>
+<p>Most postings first. The highest level is the highest the state posted at that water in {{ summary.year }}, with the date it was last posted. Open a water for its full record and its latest status.</p>
+<div class="table-scroll" role="region" aria-labelledby="waters-table-caption" tabindex="0">
+<table>
+  <caption id="waters-table-caption" class="visually-hidden">Each California water with an advisory posting in {{ summary.year }}: where it is, its postings, its highest level and its first and last posting dates</caption>
+  <thead><tr><th scope="col">Water</th><th scope="col">Where</th><th scope="col">Postings</th><th scope="col">Highest level</th><th scope="col">First posting</th><th scope="col">Last posting</th></tr></thead>
+  <tbody>
+  {% for w in summary.waters %}
+    <tr>
+      <th scope="row"><a href="{{ root }}water/{{ w.id }}/">{{ w.name }}</a></th>
+      <td>{{ w.place }}</td>
+      <td>{{ "{:,}".format(w.postings) }}</td>
+      <td>{{ level_name(w.highest) }}, <time datetime="{{ w.highest.date }}">{{ w.highest.date|date }}</time></td>
+      <td><time datetime="{{ w.first }}">{{ w.first|date }}</time></td>
+      <td><time datetime="{{ w.last }}">{{ w.last|date }}</time></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2 id="other-years">Other years</h2>
+<ul>
+  {% for s in others %}<li><a href="{{ root }}{{ year_path(s.year) }}">{{ s.year }}</a></li>
+  {% endfor %}
+  <li><a href="{{ root }}{{ hub_path }}">Every year, counted</a></li>
+</ul>
+<p><a href="{{ source.dataset_url }}">The state's data on data.ca.gov</a> · <a href="{{ root }}advisories/">Every water with an advisory on file</a></p>
+{% endblock %}
