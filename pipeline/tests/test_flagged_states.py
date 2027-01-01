@@ -27,8 +27,10 @@ KS_PAGES = [INVENTED / "ks-page-1.json", INVENTED / "ks-page-2.json"]
 RUN = dt.date(2026, 10, 12)
 ROOT = Path(__file__).resolve().parents[2]
 FLAGS = ("LN_ENABLE_KANSAS",)
-# Every registered flag, Iowa's included (DECISIONS 0038; test_flagged_iowa.py).
-ALL_FLAGS = (*FLAGS, "LN_ENABLE_IOWA")
+# Every registered flag, Iowa's (DECISIONS 0038; test_flagged_iowa.py) and
+# North Dakota's (docs/NORTH-DAKOTA-READER.md; test_flagged_northdakota.py)
+# included.
+ALL_FLAGS = (*FLAGS, "LN_ENABLE_IOWA", "LN_ENABLE_NORTH_DAKOTA")
 ADVISORY_WORDS = {
     "KS": kansas.ADVISORY_STATUSES | {kansas.END_STATUS} | kansas.UNREAD_STATUSES,
 }
@@ -70,20 +72,31 @@ def test_any_other_value_refuses(value: str) -> None:
 def test_each_flag_turns_on_its_own_state_and_nothing_else() -> None:
     assert [r.state for r in flagged.enabled({"LN_ENABLE_KANSAS": "1"})] == ["KS"]
     assert [r.state for r in flagged.enabled({"LN_ENABLE_IOWA": "1"})] == ["IA"]
-    both = flagged.enabled(dict.fromkeys(ALL_FLAGS, "1"))
-    assert sorted(r.state for r in both) == ["IA", "KS"]
+    on = flagged.enabled({"LN_ENABLE_NORTH_DAKOTA": "1"})
+    assert [r.state for r in on] == ["ND"]
+    every = flagged.enabled(dict.fromkeys(ALL_FLAGS, "1"))
+    assert sorted(r.state for r in every) == ["IA", "KS", "ND"]
 
 
 def test_the_flags_are_distinct_and_the_sources_are_off_and_unlisted() -> None:
     assert sorted(r.flag for r in flagged.READERS.values()) == sorted(ALL_FLAGS)
     for reader in flagged.READERS.values():
         assert reader.source.enabled is False
-        assert reader.source.license.startswith("unknown")
+        # North Dakota's license is open (CC BY-SA) and held for share-alike;
+        # every other flagged state's is unknown.
+        open_license = reader.state == "ND" and reader.source.license.startswith(
+            "CC BY-SA"
+        )
+        assert open_license or reader.source.license.startswith("unknown")
         assert reader.source.attribution == ""
         assert reader.source.id not in sources.SOURCES
         assert reader.source not in sources.enabled_sources()
         assert reader.source.state == reader.state
-    assert set(sources.FLAGGED_SOURCES) == {"ks-kdhe-hab", "ia-dnr-beaches"}
+    assert set(sources.FLAGGED_SOURCES) == {
+        "ks-kdhe-hab",
+        "ia-dnr-beaches",
+        "nd-deq-hab",
+    }
 
 
 def test_no_workflow_mentions_a_flag_or_the_review_options() -> None:
